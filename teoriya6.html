@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101624">
+<title>Вспомним секреты Scratch! — Школа юных мультипликаторов</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none;background:#101624;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;user-select:none}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#frame{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#F3F7FF;contain:strict}
+.scene{position:absolute;inset:0;display:none;overflow:hidden;background:#F1F6FF}
+.scene.on{display:block}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;will-change:transform}
+.bgsoft{position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,#FFF4D6 0,rgba(255,244,214,0) 35%),radial-gradient(circle at 85% 80%,#E3F0FF 0,rgba(227,240,255,0) 40%),linear-gradient(160deg,#F7FBFF,#EEF4FF)}
+.blob{position:absolute;border-radius:50%;opacity:.35;filter:blur(2px)}
+/* HUD */
+#chip{position:absolute;left:40px;top:24px;height:64px;display:flex;align-items:center;gap:14px;padding:0 28px 0 10px;background:#fff;border-radius:32px;box-shadow:0 6px 18px rgba(40,60,120,.15);font-size:30px;font-weight:800;color:#3C3F5A;z-index:50;transition:opacity .4s}
+#chip .num{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;background:#4C97FF}
+#step{position:absolute;right:40px;top:24px;height:64px;display:flex;align-items:center;padding:0 30px;border-radius:32px;background:#3C3F5A;color:#fff;font-size:30px;font-weight:700;z-index:50;opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .3s}
+#step.show{opacity:1;transform:none}
+#caption{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);max-width:1480px;padding:14px 40px;background:#fff;border:5px solid #4C97FF;border-radius:44px;font-size:40px;line-height:1.2;font-weight:800;color:#2E3152;text-align:center;box-shadow:0 10px 26px rgba(40,60,120,.18);z-index:50;opacity:0;white-space:nowrap}
+#caption.show{opacity:1;animation:capIn .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes capIn{0%{transform:translateX(-50%) scale(.85)}100%{transform:translateX(-50%) scale(1)}}
+#author{position:absolute;right:26px;bottom:12px;font-size:22px;font-weight:700;color:rgba(60,63,90,.55);z-index:51}
+#cursor{position:absolute;left:0;top:0;width:44px;height:52px;z-index:60;pointer-events:none;display:none;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.35))}
+#cursor svg{position:absolute;left:0;top:0;display:none}
+#cursor.arrow .c-arrow,#cursor.hand .c-hand,#cursor.grab .c-grab,#cursor.beam .c-beam{display:block}
+#ripple{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:5px solid #FFBF00;z-index:59;pointer-events:none;opacity:0}
+#iris{position:absolute;inset:0;pointer-events:none;z-index:40}
+/* generic */
+.abs{position:absolute}
+.bubble{position:absolute;background:#fff;border:3px solid #C3C8D6;border-radius:22px;padding:10px 18px;font-size:22px;font-weight:600;color:#575E75;white-space:nowrap;transform-origin:0 100%}
+.bubble:after{content:"";position:absolute;left:22px;bottom:-16px;width:24px;height:16px;background:#fff;clip-path:polygon(0 0,100% 0,0 100%);}
+.bubble:before{content:"";position:absolute;left:19px;bottom:-21px;width:30px;height:21px;background:#C3C8D6;clip-path:polygon(0 0,100% 0,0 100%);}
+.bubble.think{border-radius:40px}
+.bubble.think:before,.bubble.think:after{clip-path:none;border-radius:50%;border:3px solid #C3C8D6;background:#fff}
+.bubble.think:after{width:16px;height:16px;left:18px;bottom:-22px}
+.bubble.think:before{width:9px;height:9px;left:8px;bottom:-36px}
+.bigbubble{position:absolute;background:#fff;border:4px solid #2E3152;border-radius:34px;padding:18px 28px;font-size:34px;font-weight:800;color:#2E3152;line-height:1.2;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.bigbubble:after{content:"";position:absolute;right:60px;bottom:-30px;width:40px;height:30px;background:#2E3152;clip-path:polygon(0 0,100% 0,100% 100%)}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 22px;border-radius:30px;font-weight:800;color:#fff}
+/* keyboard */
+.kb{position:absolute;background:linear-gradient(#D5DAE3,#BCC3CF);border-radius:26px;box-shadow:0 18px 40px rgba(30,40,80,.25),inset 0 2px 0 #fff}
+.key{position:absolute;border-radius:10px;background:linear-gradient(#FFFFFF,#ECEFF4);box-shadow:0 5px 0 #A7AFBD,0 7px 8px rgba(0,0,0,.18);color:#2E3152;font-weight:700;transition:background .25s,box-shadow .1s,transform .12s;transform-origin:50% 50%}
+.key .lat{position:absolute;left:9px;top:5px;font-size:19px;color:#5B6178}
+.key .cyr{position:absolute;right:10px;bottom:6px;font-size:25px;color:#C62828;font-weight:800}
+.key .dig{position:absolute;left:50%;top:50%;transform:translate(-50%,-38%);font-size:26px}
+.key .sym{position:absolute;left:8px;top:3px;font-size:16px;color:#5B6178}
+.key .nm{position:absolute;left:10px;bottom:7px;font-size:18px;color:#3C3F5A}
+.key .nmc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#3C3F5A}
+.key.fn .nmc{font-size:15px}
+.key.blue{background:linear-gradient(#BDE8FF,#7FD0FF);box-shadow:0 5px 0 #3E9DD6,0 7px 8px rgba(0,0,0,.18)}
+.key.orange{background:linear-gradient(#FFD9A0,#FFAB40);box-shadow:0 5px 0 #D9822B,0 7px 8px rgba(0,0,0,.18)}
+.key.big{z-index:5;box-shadow:0 5px 0 #D9822B,0 0 0 6px rgba(255,171,64,.45),0 12px 22px rgba(0,0,0,.25)}
+.key.press{box-shadow:0 1px 0 #D9822B,0 2px 3px rgba(0,0,0,.2)!important}
+.screen{position:absolute;background:#fff;border-radius:22px;border:6px solid #2E3152;box-shadow:0 14px 30px rgba(30,40,80,.18);padding:22px 34px;font-family:Consolas,"Courier New",monospace;font-size:58px;color:#2E3152;line-height:1.25;white-space:pre}
+.caret{display:inline-block;width:4px;height:1.05em;background:#2E3152;vertical-align:-0.15em;margin:0 -2px;animation:blink 1s steps(1) infinite}
+.paused .caret{animation-play-state:paused}
+@keyframes blink{50%{opacity:0}}
+.mark{background:#FFCDD2;color:#C62828;border-radius:6px}
+.gapmark{background:#FFE0B2;border-radius:6px}
+.sel{background:#0078D4;color:#fff}
+/* notepad */
+.np{position:absolute;background:#F3F3F3;border-radius:10px;border:1px solid #C8C8C8;box-shadow:0 22px 50px rgba(0,0,0,.25);overflow:hidden;font-family:"Segoe UI",Arial,sans-serif}
+.np-title{position:absolute;left:0;right:0;top:0;height:50px;background:#E9E9E9;display:flex;align-items:flex-end}
+.np-tab{height:42px;margin-left:10px;width:300px;background:#F9F9F9;border-radius:8px 8px 0 0;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:18px;color:#1A1A1A}
+.np-plus{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#444;margin-bottom:2px}
+.np-win{position:absolute;right:0;top:0;height:44px;display:flex}
+.np-win div{width:64px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#222}
+.np-menu{position:absolute;left:0;right:0;top:50px;height:46px;background:#F9F9F9;display:flex;align-items:center;gap:6px;padding-left:10px;font-size:19px;color:#1A1A1A;border-bottom:1px solid #E5E5E5}
+.np-menu span{padding:6px 14px;border-radius:6px}
+.np-text{position:absolute;left:0;right:0;top:96px;bottom:40px;background:#FFFFFF;padding:16px 20px;font-family:Consolas,"Courier New",monospace;font-size:30px;line-height:44px;color:#000;white-space:pre}
+.np-text .caret{width:2px;background:#000}
+.np-status{position:absolute;left:0;right:0;bottom:0;height:40px;background:#F3F3F3;border-top:1px solid #E0E0E0;display:flex;align-items:center;font-size:16px;color:#333}
+.np-status span{padding:0 18px;border-right:1px solid #D0D0D0}
+.hk{position:absolute;background:#fff;border-radius:26px;box-shadow:0 12px 30px rgba(30,40,80,.15);padding:26px}
+.kc{display:inline-flex;align-items:center;justify-content:center;min-width:96px;height:84px;padding:0 18px;border-radius:14px;background:linear-gradient(#fff,#ECEFF4);box-shadow:0 6px 0 #A7AFBD,0 8px 10px rgba(0,0,0,.15);font-size:32px;font-weight:800;color:#2E3152;transition:transform .1s}
+.kc.on{background:linear-gradient(#FFD9A0,#FFAB40);box-shadow:0 2px 0 #D9822B;transform:translateY(4px)}
+.hk-row{display:flex;align-items:center;gap:14px;margin:14px 0;font-size:30px;font-weight:800;color:#2E3152}
+.hk-row .lbl{margin-left:10px;color:#5B6178;font-size:28px}
+/* scratch */
+.sw{position:absolute;left:40px;top:104px;width:1840px;height:830px;background:#E5F0FF;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(30,40,80,.25);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#575E75}
+.sw-menu{position:absolute;left:0;right:0;top:0;height:54px;background:#4C97FF;display:flex;align-items:center;gap:6px;padding-left:18px;color:#fff;font-size:18px;font-weight:600}
+.sw-logo{font-size:30px;font-weight:900;font-style:italic;letter-spacing:-1px;margin-right:16px;color:#fff;text-shadow:0 2px 0 #3373CC}
+.sw-mi{padding:0 14px;height:54px;display:flex;align-items:center}
+.sw-title{margin-left:10px;height:36px;width:230px;border-radius:6px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);display:flex;align-items:center;padding:0 12px;font-weight:500}
+.sw-share{margin-left:12px;background:#FF8C1A;border-radius:6px;height:36px;padding:0 16px;display:flex;align-items:center}
+.sw-left{position:absolute;left:8px;top:62px;width:1180px;height:760px}
+.sw-tabs{position:absolute;left:0;top:0;height:48px;display:flex;gap:4px}
+.sw-tab{height:48px;padding:0 24px;display:flex;align-items:center;gap:10px;border-radius:10px 10px 0 0;background:#D9E3F2;border:1px solid #C9D5E8;border-bottom:none;font-size:18px;font-weight:600;color:rgba(87,94,117,.75)}
+.sw-tab.on{background:#fff;color:#855CD6;border-color:#D9D9D9}
+.sw-body{position:absolute;left:0;top:47px;width:1180px;height:713px;background:#fff;border:1px solid #D9D9D9;border-radius:0 10px 10px 10px;overflow:hidden}
+.sw-cats{position:absolute;left:0;top:0;width:84px;height:100%;border-right:1px solid #DDD;background:#fff;padding-top:6px}
+.sw-cat{height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;gap:4px;color:#575E75;text-align:center;line-height:1}
+.sw-cat i{width:26px;height:26px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.15)}
+.sw-cat.on{background:#E9F1FC}
+.sw-cat.on span{font-weight:700}
+.sw-pal{position:absolute;left:84px;top:0;width:330px;height:100%;background:#F9F9F9;border-right:1px solid #DDD;overflow:hidden}
+.sw-pin{position:absolute;left:0;top:0;width:330px}
+.sw-sec{position:absolute;left:16px;font-size:17px;font-weight:700;color:#575E75}
+.sw-code{position:absolute;left:414px;top:0;right:0;height:100%;background:#F9F9F9;background-image:radial-gradient(#E4E7ED 1.5px,transparent 1.6px);background-size:40px 40px}
+.sw-zoom{position:absolute;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px}
+.sw-zoom div{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #DDD;display:flex;align-items:center;justify-content:center;font-size:24px;color:#855CD6;font-weight:700}
+.sw-editor{position:absolute;inset:0;background:#fff;display:none}
+.sw-right{position:absolute;left:1200px;top:62px;width:632px;height:760px}
+.sw-sh{position:absolute;left:0;top:0;width:632px;height:48px;display:flex;align-items:center;gap:8px}
+.sw-btn{width:44px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.sw-btn.on{background:#E6F0FF}
+.sw-stage{position:absolute;left:0;top:48px;width:632px;height:474px;border:1px solid #D9D9D9;border-radius:8px;overflow:hidden;background:#fff}
+.sw-sin{position:absolute;left:0;top:0;width:480px;height:360px;transform-origin:0 0;transform:scale(1.31667);overflow:hidden}
+.sw-sp{position:absolute;left:0;top:532px;width:514px;height:228px;background:#fff;border:1px solid #D9D9D9;border-radius:8px;overflow:hidden}
+.sw-info{height:74px;border-bottom:1px solid #E1E1E1;padding:8px 12px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.sw-inp{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid #D9D9D9;border-radius:14px;font-size:13px;min-width:44px;background:#fff}
+.sw-tiles{position:relative;padding:10px;display:flex;gap:10px;background:#E9F1FC;height:152px}
+.sw-tile{position:relative;width:86px;height:90px;background:#fff;border:2px solid #D9D9D9;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4px;font-size:12px}
+.sw-tile svg{position:absolute;left:13px;top:6px;width:60px;height:60px}
+.sw-tile.on{border-color:#855CD6;box-shadow:0 0 0 3px rgba(133,92,214,.3)}
+.sw-tile.on:after{content:"✕";position:absolute;right:-9px;top:-9px;width:22px;height:22px;border-radius:50%;background:#855CD6;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sw-add{position:absolute;width:56px;height:56px;border-radius:50%;background:#855CD6;box-shadow:0 0 0 5px rgba(133,92,214,.3);display:flex;align-items:center;justify-content:center}
+.sw-stsel{position:absolute;left:522px;top:532px;width:110px;height:228px;background:#fff;border:1px solid #D9D9D9;border-radius:8px;display:flex;flex-direction:column;align-items:center;font-size:13px;padding-top:8px;gap:6px}
+.sw-stsel.on{border-color:#855CD6;box-shadow:0 0 0 3px rgba(133,92,214,.3)}
+.sw-stthumb{width:80px;height:60px;border:1px solid #D9D9D9;border-radius:4px;overflow:hidden}
+.blk{position:absolute;left:0;top:0;transform-origin:0 0}
+.blk svg{display:block;overflow:visible}
+.blk.run svg{filter:drop-shadow(0 0 4px #FFF200) drop-shadow(0 0 3px #FFDE00)}
+.blk.snap svg{filter:drop-shadow(0 0 6px #fff) brightness(1.15)}
+.ghost{position:absolute;opacity:.35;filter:grayscale(1) brightness(.6)}
+/* editors */
+.ed-list{position:absolute;left:0;top:0;width:132px;height:100%;background:#E9F1FC;border-right:1px solid #D9D9D9;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ed-tile{position:relative;width:104px;height:104px;background:#fff;border:2px solid #D9D9D9;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4px;font-size:12px;color:#575E75}
+.ed-tile.on{border-color:#855CD6;box-shadow:0 0 0 3px rgba(133,92,214,.3)}
+.ed-tile b{position:absolute;left:6px;top:3px;font-size:13px}
+.ed-tile .th{position:absolute;left:22px;top:10px;width:60px;height:56px;display:flex;align-items:center;justify-content:center}
+.ed-tile small{font-size:11px;color:#8A90A5}
+.ed-main{position:absolute;left:132px;top:0;right:0;bottom:0;padding:14px 18px}
+.ed-row{position:absolute;display:flex;align-items:center;gap:10px;font-size:15px}
+.ed-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 10px;border:1px solid #D9D9D9;border-radius:8px;background:#fff;font-size:13px;color:#575E75;white-space:nowrap}
+.ed-btn.on{background:#855CD6;color:#fff;border-color:#855CD6}
+.tool{position:absolute;width:50px;height:50px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.tool.on{background:#855CD6}
+.tool.on svg *{stroke:#fff}
+.tip{position:absolute;background:#855CD6;color:#fff;font-size:16px;font-weight:700;padding:6px 14px;border-radius:8px;white-space:nowrap;opacity:0}
+.fx{position:absolute;width:92px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:#575E75}
+.fx .ic{width:58px;height:58px;border-radius:50%;background:#F2E5F7;border:2px solid #E6CDEE;display:flex;align-items:center;justify-content:center}
+.fx.on .ic{background:#CF63CF;border-color:#BD42BD}
+.fx.on .ic svg *{stroke:#fff;fill:none}
+.menu-ctx{position:absolute;background:#fff;border:1px solid #D9D9D9;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.18);font-size:16px;width:190px;overflow:hidden}
+.menu-ctx div{padding:10px 16px}
+.menu-ctx div.hl{background:#855CD6;color:#fff}
+/* split */
+.split{position:absolute;left:40px;top:104px;width:1840px;height:830px;display:flex;gap:24px}
+.half{position:relative;flex:1;background:#fff;border-radius:22px;box-shadow:0 14px 34px rgba(30,40,80,.2);overflow:hidden}
+.half h3{position:absolute;left:0;right:0;top:0;height:76px;display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;background:#CF63CF}
+.meter{position:absolute;height:26px;border-radius:13px;background:#F2E5F7;overflow:hidden;border:2px solid #E6CDEE}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#CF63CF,#E28BE2);width:0}
+.ptr{position:absolute;width:0;height:0;border-top:18px solid transparent;border-bottom:18px solid transparent;border-left:28px solid #FFAB19;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.stat{position:absolute;font-size:26px;font-weight:800;padding:8px 20px;border-radius:24px;color:#fff}
+/* UI controls (outside composition) */
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:100;transition:opacity .35s,transform .35s;font-family:"Segoe UI",Arial,sans-serif}
+#ui.hide{opacity:0;transform:translateY(20px);pointer-events:none}
+body.clean #ui,body.clean #settings{display:none!important}
+#bar{margin:0 auto 14px;width:min(960px,96vw);background:rgba(20,26,44,.88);backdrop-filter:blur(8px);border-radius:16px;padding:10px 14px 12px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#track{position:relative;height:16px;border-radius:8px;background:rgba(255,255,255,.18);cursor:pointer;margin:2px 2px 10px}
+#fill{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#FFBF00,#FF8C1A);width:0}
+.mk{position:absolute;top:-3px;width:3px;height:22px;background:rgba(255,255,255,.7);border-radius:2px}
+#knob{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl button{height:38px;min-width:42px;padding:0 10px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:17px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px}
+.ctl button:hover{background:rgba(255,255,255,.25)}
+.ctl button.main{background:#FF8C1A;min-width:120px;justify-content:center;font-weight:700}
+#time{font-variant-numeric:tabular-nums;font-size:15px;opacity:.85;margin-left:6px;white-space:nowrap}
+#scname{flex:1;font-size:15px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+#settings{position:fixed;right:20px;bottom:120px;width:400px;background:rgba(20,26,44,.95);color:#fff;border-radius:16px;padding:18px 20px;z-index:101;display:none;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#settings.open{display:block}
+#settings h4{font-size:18px;margin-bottom:10px}
+#settings label{display:block;margin:10px 0 4px;opacity:.85}
+#settings select,#settings input[type=range]{width:100%}
+#settings select{height:32px;border-radius:8px;border:0;padding:0 6px;font-size:14px}
+#settings .row2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#settings button{height:34px;border:0;border-radius:8px;padding:0 12px;background:#4C97FF;color:#fff;cursor:pointer;font-size:14px}
+#settings .hint{font-size:13px;opacity:.7;margin-top:8px;line-height:1.35}
+#start{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(16,22,36,.72);color:#fff;cursor:pointer;text-align:center}
+#start .pb{width:150px;height:150px;border-radius:50%;background:#FF8C1A;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 14px rgba(255,140,26,.3);transition:transform .2s}
+#start:hover .pb{transform:scale(1.06)}
+#start h2{font-size:34px}
+#start p{font-size:17px;opacity:.8;max-width:640px;line-height:1.4}
+#start label{font-size:16px;opacity:.9;cursor:pointer}
+body.hidecur,body.hidecur *{cursor:none!important}
+/* ===== мобильная адаптация ===== */
+#capM{display:none;position:fixed;left:12px;right:12px;z-index:90;text-align:center;color:#fff;font-weight:800;line-height:1.25;font-size:20px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.1);border:3px solid #4C97FF}
+#capM.hint{border-color:transparent;background:none;font-weight:600;font-size:15px;opacity:.7}
+#bar{-webkit-backdrop-filter:blur(8px)}
+@media (pointer:coarse){
+ .ctl button{height:46px;min-width:48px;font-size:20px}
+ #track{height:22px;margin:6px 2px 14px}
+ #knob{width:28px;height:28px;margin:-14px 0 0 -14px}
+ .mk{height:28px;top:-3px}
+}
+@media (max-width:760px),(max-height:520px){
+ #bar{width:calc(100vw - 16px);padding:8px 10px calc(10px + env(safe-area-inset-bottom));margin-bottom:6px}
+ .ctl{flex-wrap:wrap;row-gap:6px}
+ .ctl button.main{min-width:0;flex:1 1 130px}
+ #scname{display:none}
+ #time{margin-left:auto}
+ #settings{left:8px;right:8px;width:auto;bottom:auto;top:8px;max-height:calc(100dvh - 16px);overflow:auto}
+ #start h2{font-size:24px;padding:0 16px}
+ #start p{font-size:15px;padding:0 20px}
+ #start .pb{width:110px;height:110px}
+ #start .kbhint{display:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+ .ctl button{height:38px}
+ #track{margin:2px 2px 8px}
+}
+body.portrait #ui{position:fixed}
+body.portrait #capM{display:block}
+body.portrait #caption{display:none}
+
+</style>
+</head>
+<body>
+<div id="viewport">
+ <div id="frame">
+  <div id="scenes"></div>
+  <div id="iris"></div>
+  <div id="chip"><div class="num">1</div><span>Вступление</span></div>
+  <div id="step"></div>
+  <div id="caption"></div>
+  <div id="ripple"></div>
+  <div id="cursor" class="arrow">
+   <svg class="c-arrow" width="44" height="52" viewBox="0 0 22 26"><path d="M2 1 L2 20 L6.6 15.8 L9.6 23 L13 21.6 L10 14.6 L16.4 14.6 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>
+   <svg class="c-hand" width="44" height="52" viewBox="0 0 22 26"><path d="M7 2.5c0-1 1.8-1 1.8 0V11l.2-2.2c0-1 1.8-1 1.8 0V11l.2-1.6c0-1 1.8-1 1.8 0v2l.2-.9c0-1 1.7-1 1.7 0V17c0 3-2 6-5.6 6H10c-2.6 0-3.6-1.4-4.6-3L3 15.6c-.6-1 .7-2 1.6-1.2L7 16.6Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+   <svg class="c-grab" width="44" height="52" viewBox="0 0 22 26"><path d="M5.5 10.5c0-1.2 1.8-1.2 1.8 0V9c0-1.2 1.8-1.2 1.8 0v.4c0-1.2 1.8-1.2 1.8 0v.4c0-1.2 1.8-1.2 1.8 0v.6c0-1.2 1.8-1.2 1.8 0V16c0 3-2 6-5.6 6H11c-2.6 0-4-1.4-4.6-3L5.5 16Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+   <svg class="c-beam" width="44" height="52" viewBox="0 0 22 26"><path d="M7 2h3l1 1 1-1h3M11 3v20M7 24h3l1-1 1 1h3" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M7 2h3l1 1 1-1h3M11 3v20M7 24h3l1-1 1 1h3" fill="none" stroke="#111" stroke-width="1.6"/></svg>
+  </div>
+  <div id="author">@informatika_school</div>
+ </div>
+</div>
+<div id="capM" class="hint"></div>
+<div id="ui">
+ <div id="bar">
+  <div id="track"><div id="fill"></div><div id="knob"></div></div>
+  <div class="ctl">
+   <button id="bPrev" title="Предыдущая сцена (←)">⏮</button>
+   <button id="bPlay" class="main" title="Воспроизведение / пауза (Пробел)">▶ Смотреть</button>
+   <button id="bNext" title="Следующая сцена (→)">⏭</button>
+   <button id="bRestart" title="Повторить сначала (R)">↺</button>
+   <span id="time">0:00 / 2:30</span>
+   <span id="scname"></span>
+   <button id="bMute" title="Звук вкл/выкл (M)">🔊</button>
+   <button id="bSet" title="Озвучка и музыка">🎙️</button>
+   <button id="bClean" title="Чистый режим для записи экрана (C)">🎬</button>
+   <button id="bFull" title="Полный экран (F)">⛶</button>
+  </div>
+ </div>
+</div>
+<div id="settings">
+ <h4>🎙️ Озвучивание и музыка</h4>
+ <label><input type="checkbox" id="sVoiceOn" checked> Голос ведущего (синтез речи)</label>
+ <label for="sVoice">Голос (русские голоса системы):</label>
+ <select id="sVoice"></select>
+ <label for="sRate">Скорость речи: <b id="sRateV">1.15</b></label>
+ <input type="range" id="sRate" min="0.8" max="1.4" step="0.05" value="1.15">
+ <label for="sPitch">Высота голоса: <b id="sPitchV">1.05</b></label>
+ <input type="range" id="sPitch" min="0.7" max="1.4" step="0.05" value="1.05">
+ <label for="sMusic">Громкость музыки: <b id="sMusicV">60%</b></label>
+ <input type="range" id="sMusic" min="0" max="1" step="0.05" value="0.6">
+ <div class="row2"><button id="sTest">▶ Прослушать голос</button><button id="sFileBtn">📂 Загрузить готовую озвучку</button><input type="file" id="sFile" accept="audio/*" hidden></div>
+ <div class="hint" id="sInfo">Лучше всего звучат голоса «Microsoft … Online (Natural)» в Edge и «Google русский» в Chrome. Готовая профессиональная озвучка (mp3/wav/ogg длиной ~2:30) воспроизводится синхронно с видео вместо синтезатора речи.</div>
+</div>
+<div id="start">
+ <div class="pb"><svg width="70" height="70" viewBox="0 0 10 10"><path d="M2.5 1.2 L9 5 L2.5 8.8Z" fill="#fff"/></svg></div>
+ <h2>Вспомним секреты Scratch!</h2>
+ <p>Обучающее видео для 2 класса (≈2,5 минуты). Нажмите, чтобы начать — со звуком и озвучкой.<br><span class="kbhint">Клавиши: Пробел — пауза, ← → — сцены, M — звук, F — полный экран, C — чистый режим.</span></p>
+ <label class="kbhint" onclick="event.stopPropagation()"><input type="checkbox" id="cleanStart"> Чистый режим (без панели — для записи экрана)</label>
+</div>
+<script>
+
+"use strict";
+/* ================= УТИЛИТЫ ================= */
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const backOut = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const pr = (t, a, b) => clamp((t - a) / (b - a));          // линейный прогресс
+const pe = (t, a, b) => ease(pr(t, a, b));                  // плавный прогресс
+const inR = (t, a, b) => t >= a && t < b;
+function pop(t, a, d = .45) { if (t < a) return 0; return backOut(clamp((t - a) / d)); }
+function fade(t, a, b, d = .3) { if (t < a || t > b) return 0; return Math.min(clamp((t - a) / d), clamp((b - t) / d)); }
+function kf(t, keys) {                                     // [[t,v],...]
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) {
+    const a = keys[i - 1], b = keys[i]; return lerp(a[1], b[1], ease((t - a[0]) / (b[0] - a[0])));
+  }
+  return keys[keys.length - 1][1];
+}
+function step(t, keys, def) { let v = def; for (const k of keys) if (t >= k[0]) v = k[1]; return v; }
+function el(tag, cls, parent, html) {
+  const e = document.createElement(tag); if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e;
+}
+function place(e, x, y, w, h) { const s = e.style; s.left = x + 'px'; s.top = y + 'px'; if (w != null) s.width = w + 'px'; if (h != null) s.height = h + 'px'; return e; }
+function css(e, p, v) { if (!e) return; e._c = e._c || {}; if (e._c[p] !== v) { e._c[p] = v; e.style[p] = v; } }
+function cls(e, c, on) { if (!e) return; on = !!on; e._k = e._k || {}; if (e._k[c] !== on) { e._k[c] = on; e.classList.toggle(c, on); } }
+function txt(e, s) { if (e._t !== s) { e._t = s; e.textContent = s; } }
+function htm(e, s) { if (e._h !== s) { e._h = s; e.innerHTML = s; } }
+function show(e, k) { css(e, 'opacity', String(clamp(k))); css(e, 'visibility', k > 0.001 ? 'visible' : 'hidden'); }
+function xf(e, s) { css(e, 'transform', s); }
+function P(e, dx = .5, dy = .5) {                           // координаты центра элемента в системе сцены
+  let x = 0, y = 0, n = e;
+  while (n && !n.classList.contains('cam')) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+  return { x: x + e.offsetWidth * dx, y: y + e.offsetHeight * dy, w: e.offsetWidth, h: e.offsetHeight, l: x, t: y };
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const MCTX = document.createElement('canvas').getContext('2d');
+function measure(s, font) { MCTX.font = font; return MCTX.measureText(s).width; }
+function fmt(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+
+/* ================= ЗВУК ================= */
+const A = { ctx: null, master: null, music: null, sfx: null, demo: null, muted: false, musicVol: .6, meow: null, peaks: null, duckDemo: false, duckSpeech: false };
+function audioInit() {
+  if (A.ctx) return;
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  A.ctx = new C();
+  A.master = A.ctx.createGain(); A.master.connect(A.ctx.destination);
+  const comp = A.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; comp.connect(A.master);
+  A.music = A.ctx.createGain(); A.music.gain.value = 0; A.music.connect(comp);
+  A.sfx = A.ctx.createGain(); A.sfx.gain.value = .55; A.sfx.connect(comp);
+  A.demo = A.ctx.createGain(); A.demo.gain.value = 1; A.demo.connect(comp);
+  A.noise = A.ctx.createBuffer(1, A.ctx.sampleRate, A.ctx.sampleRate);
+  const d = A.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  makeMeow();
+  Music.start();
+}
+function canPlay() { return A.ctx && A.ctx.state === 'running' && !A.muted; }
+function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+function tone(freq, dur, type = 'sine', vol = .3, dest, when = 0, slideTo) {
+  if (!canPlay()) return; const t = A.ctx.currentTime + when;
+  const o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  env(g, t, .008, vol, dur); o.connect(g); g.connect(dest || A.sfx); o.start(t); o.stop(t + dur + .05);
+}
+function noise(dur, vol, fType, f, q = 1, when = 0, fTo, dest) {
+  if (!canPlay()) return; const t = A.ctx.currentTime + when;
+  const s = A.ctx.createBufferSource(); s.buffer = A.noise;
+  const fl = A.ctx.createBiquadFilter(); fl.type = fType; fl.frequency.setValueAtTime(f, t); fl.Q.value = q;
+  if (fTo) fl.frequency.exponentialRampToValueAtTime(fTo, t + dur);
+  const g = A.ctx.createGain(); env(g, t, .004, vol, dur);
+  s.connect(fl); fl.connect(g); g.connect(dest || A.sfx); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+}
+const SFX = {
+  key() { noise(.035, .35, 'highpass', 2500 + Math.random() * 800, .7); tone(180, .03, 'square', .05); },
+  click() { noise(.02, .4, 'bandpass', 3200, 2); tone(1400, .02, 'sine', .08, null, .045); },
+  snap() { tone(950, .05, 'triangle', .35, null, 0, 500); noise(.04, .3, 'bandpass', 1800, 3, .01); tone(1300, .06, 'sine', .12, null, .05); },
+  pop() { tone(520, .14, 'sine', .14, null, 0, 1040); },
+  whoosh() { noise(.55, .22, 'bandpass', 300, 1.2, 0, 3200); },
+  clap() { noise(.09, .9, 'highpass', 900, .5); tone(110, .12, 'sine', .4, null, 0, 60); },
+  chime() { [523, 659, 784, 1047, 1319].forEach((f, i) => { tone(f, .9, 'sine', .16, null, i * .09); tone(f * 2, .5, 'sine', .04, null, i * .09); }); },
+  sparkle() { [1568, 1976, 2349, 2637].forEach((f, i) => tone(f, .25, 'sine', .06, null, i * .05)); },
+  swish() { noise(.18, .2, 'bandpass', 1200, 2, 0, 2600); },
+  jingle() {
+    const n = [[784, 0], [659, .18], [784, .36], [1047, .54], [988, .9], [880, 1.08], [784, 1.26], [880, 1.44], [1047, 1.62], [1319, 1.98]];
+    n.forEach(([f, w]) => { tone(f, .5, 'triangle', .14, A.demo, w); tone(f * 2, .3, 'sine', .05, A.demo, w); });
+    [[262, 0], [330, .54], [349, .9], [392, 1.44], [523, 1.98]].forEach(([f, w]) => tone(f, .6, 'sine', .14, A.demo, w));
+    for (let i = 0; i < 12; i++) noise(.06, .05, 'highpass', 7000, 1, i * .18, null, A.demo);
+  }
+};
+/* синтез «Мяу» — гармоники с плавающими формантами */
+function makeMeow() {
+  const sr = 22050, dur = 1.15, N = Math.floor(sr * dur), buf = A.ctx.createBuffer(1, N, sr), d = buf.getChannelData(0);
+  let ph = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / N;
+    const f0 = t < .35 ? lerp(520, 780, t / .35) : lerp(780, 430, (t - .35) / .65);
+    const F1 = t < .3 ? lerp(350, 850, t / .3) : lerp(850, 380, (t - .3) / .7);
+    const F2 = t < .3 ? lerp(2200, 1350, t / .3) : lerp(1350, 750, (t - .3) / .7);
+    const vib = 1 + .012 * Math.sin(i / sr * 2 * Math.PI * 6);
+    ph += 2 * Math.PI * f0 * vib / sr;
+    let s = 0;
+    for (let k = 1; k <= 14; k++) {
+      const fk = f0 * k, w = Math.exp(-Math.pow((fk - F1) / 260, 2)) + .6 * Math.exp(-Math.pow((fk - F2) / 380, 2)) + .08 / k;
+      s += w * Math.sin(ph * k);
+    }
+    const envl = Math.min(1, t / .06) * Math.pow(Math.min(1, (1 - t) / .35), 1.4);
+    d[i] = s * envl * .22;
+  }
+  A.meow = buf;
+  const B = 200; A.peaks = [];
+  for (let b = 0; b < B; b++) { let m = 0; const a = Math.floor(b * N / B), z = Math.floor((b + 1) * N / B); for (let i = a; i < z; i++) m = Math.max(m, Math.abs(d[i])); A.peaks.push(m); }
+  const mx = Math.max(...A.peaks); A.peaks = A.peaks.map(v => v / mx);
+}
+function playMeow(rate = 1, vol = 1) {
+  if (!canPlay() || !A.meow) return;
+  const s = A.ctx.createBufferSource(); s.buffer = A.meow; s.playbackRate.value = rate;
+  const g = A.ctx.createGain(); g.gain.value = .9 * vol; s.connect(g); g.connect(A.demo); s.start();
+}
+/* ===== фоновая музыка: лёгкий «приключенческий» луп ===== */
+const Music = {
+  bpm: 112, next: 0, step: 0, timer: null,
+  chords: [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]],
+  mel: [76, null, 79, 76, 74, null, 72, 74, 76, null, 72, null, 69, 71, 72, null, 72, null, 74, 72, 69, null, 67, 69, 71, null, 74, null, 79, 77, 74, null],
+  start() { if (this.timer) return; this.next = A.ctx.currentTime + .1; this.timer = setInterval(() => this.tick(), 40); },
+  hz: m => 440 * Math.pow(2, (m - 69) / 12),
+  tick() {
+    if (!A.ctx || A.ctx.state !== 'running') return;
+    const sp = 60 / this.bpm / 2;   // восьмые
+    if (this.next < A.ctx.currentTime - .2) this.next = A.ctx.currentTime + .05;
+    while (this.next < A.ctx.currentTime + .25) { this.play(this.step, this.next, sp); this.next += sp; this.step++; }
+  },
+  voice(f, t, d, type, v, cut) {
+    const o = A.ctx.createOscillator(), g = A.ctx.createGain(), fl = A.ctx.createBiquadFilter();
+    o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = cut || 2400;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(fl); fl.connect(g); g.connect(A.music); o.start(t); o.stop(t + d + .05);
+  },
+  play(s, t, sp) {
+    const bar = Math.floor(s / 8) % 4, b = s % 8, ch = this.chords[bar];
+    if (b === 0 || b === 3 || b === 4 || b === 6) this.voice(this.hz(ch[0] - 24), t, sp * 1.6, 'triangle', .32, 900);
+    const arp = [0, 1, 2, 1, 2, 1, 0, 2][b]; this.voice(this.hz(ch[arp] + 12), t, sp * .9, 'square', .05, 1800);
+    const m = this.mel[s % 32]; if (m && Math.floor(s / 32) % 2 === 1) this.voice(this.hz(m), t, sp * 1.7, 'triangle', .09, 3000);
+    if (b % 2 === 1) { const n = A.ctx.createBufferSource(), g = A.ctx.createGain(), f = A.ctx.createBiquadFilter(); n.buffer = A.noise; f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05); n.connect(f); f.connect(g); g.connect(A.music); n.start(t, Math.random() * .5); n.stop(t + .07); }
+    if (b === 0 || b === 4) { const o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.0001, t + .16); o.connect(g); g.connect(A.music); o.start(t); o.stop(t + .2); }
+  }
+};
+function updateMusicLevel() {
+  if (!A.ctx) return;
+  let v = .13 * A.musicVol;
+  if (A.duckDemo) v *= .12; else if (A.duckSpeech) v *= .55;
+  if (!Eng.playing) v = 0;
+  if (Math.abs((A._mv || 0) - v) > .001) { A._mv = v; A.music.gain.setTargetAtTime(v, A.ctx.currentTime, .12); }
+}
+
+/* ================= РЕЧЬ ================= */
+const Voice = { on: true, voice: null, rate: 1.15, pitch: 1.05, list: [], fileMode: false, cur: null };
+function pickVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const all = speechSynthesis.getVoices();
+  Voice.list = all.filter(v => /^ru/i.test(v.lang));
+  const score = v => (/natural|online|neural/i.test(v.name) ? 10 : 0) + (/svetlana|dariya|ekaterina|milena|alena|google/i.test(v.name) ? 5 : 0) + (v.localService ? 0 : 1);
+  Voice.list.sort((a, b) => score(b) - score(a));
+  const sel = $('sVoice'); sel.innerHTML = '';
+  if (!Voice.list.length) { sel.innerHTML = '<option>Русский голос не найден — видео идёт с субтитрами</option>'; Voice.voice = null; return; }
+  Voice.list.forEach((v, i) => { const o = el('option', null, sel); o.value = i; o.textContent = v.name; });
+  const keep = Voice.voice && Voice.list.indexOf(Voice.voice);
+  sel.value = keep > 0 ? keep : 0; Voice.voice = Voice.list[sel.value];
+}
+function speak(text, o = {}) {
+  if (!('speechSynthesis' in window) || !Voice.on || Voice.fileMode || A.muted || !Voice.voice) return;
+  if (speechSynthesis.pending) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = Voice.voice; u.lang = Voice.voice.lang || 'ru-RU';
+  u.rate = Voice.rate * (o.rate || 1); u.pitch = clamp((o.pitch || 1) * Voice.pitch, 0, 2); u.volume = 1;
+  u.onstart = () => { A.duckSpeech = true; }; u.onend = u.onerror = () => { A.duckSpeech = speechSynthesis.speaking; };
+  Voice.cur = u; speechSynthesis.speak(u);
+}
+function speechStop() { if ('speechSynthesis' in window) speechSynthesis.cancel(); A.duckSpeech = false; }
+
+/* ================= ДВИЖОК ВРЕМЕНИ ================= */
+const SC = [];       // сцены
+const Eng = { t: 0, playing: false, started: false, last: 0, cur: -1, starts: [], total: 0, capText: null, stepText: null };
+function sceneAt(t) { for (let i = SC.length - 1; i >= 0; i--) if (t >= Eng.starts[i]) return i; return 0; }
+function curState(sc, lt) {
+  const K = sc.cursor; if (!K || !K.length || lt < K[0][0] - .25 || (sc.curHide != null && lt > sc.curHide)) return null;
+  let x = K[0][1], y = K[0][2];
+  for (let i = 1; i < K.length; i++) {
+    if (lt < K[i][0]) { const a = K[i - 1], b = K[i]; const k = b[3] === 'lin' ? clamp((lt - a[0]) / (b[0] - a[0])) : ease(clamp((lt - a[0]) / (b[0] - a[0]))); x = lerp(a[1], b[1], k); y = lerp(a[2], b[2], k); break; }
+    x = K[i][1]; y = K[i][2];
+  }
+  return { x, y, type: step(lt, sc.curType || [], 'arrow') };
+}
+function camState(sc, lt) {
+  const K = sc.cam; if (!K) return { s: 1, x: 960, y: 540 };
+  return { s: kf(lt, K.map(k => [k[0], k[1]])), x: kf(lt, K.map(k => [k[0], k[2]])), y: kf(lt, K.map(k => [k[0], k[3]])) };
+}
+function render() {
+  const t = Eng.t, i = sceneAt(t), sc = SC[i], lt = t - Eng.starts[i];
+  if (i !== Eng.cur) {
+    SC.forEach((s, j) => cls(s.root, 'on', j === i));
+    Eng.cur = i; $('chip').querySelector('.num').textContent = i + 1; $('chip').querySelector('span').textContent = sc.title;
+    $('chip').querySelector('.num').style.background = sc.color; $('caption').style.borderColor = sc.color;
+    $('scname').textContent = (i + 1) + '. ' + sc.title;
+  }
+  // переход «диафрагма»: предыдущая сцена под новой
+  const prev = SC[i - 1], tr = i > 0 && lt < .75;
+  if (prev) { cls(prev.root, 'on', tr); if (tr) { prev.update(prev.dur); css(prev.root, 'zIndex', '1'); } }
+  css(sc.root, 'zIndex', '2');
+  if (tr) { const r = easeOut(lt / .75) * 1150; css(sc.root, 'clipPath', `circle(${r}px at 960px 540px)`); }
+  else css(sc.root, 'clipPath', 'none');
+  sc.update(lt);
+  const cam = camState(sc, lt);
+  xf(sc.camEl, `translate(${960 - cam.x * cam.s}px,${540 - cam.y * cam.s}px) scale(${cam.s})`);
+  // курсор
+  const cs = curState(sc, lt), cu = $('cursor'), rp = $('ripple');
+  if (cs) {
+    const sx = (cs.x - cam.x) * cam.s + 960, sy = (cs.y - cam.y) * cam.s + 540;
+    let press = 0; for (const c of (sc.clicks || [])) if (lt >= c && lt - c < .45) press = 1 - (lt - c) / .45;
+    css(cu, 'display', 'block'); xf(cu, `translate(${sx - (cs.type === 'beam' ? 22 : cs.type === 'arrow' ? 4 : 14)}px,${sy - (cs.type === 'beam' ? 26 : 2)}px) scale(${1 - press * .12})`);
+    cu.className = cs.type;
+    css(rp, 'left', sx + 'px'); css(rp, 'top', sy + 'px'); css(rp, 'opacity', String(press)); xf(rp, `scale(${1.6 - press})`);
+  } else { css(cu, 'display', 'none'); css(rp, 'opacity', '0'); }
+  // подписи
+  let cap = ''; for (const c of (sc.caps || [])) if (lt >= c[0] && lt < c[1]) cap = c[2];
+  if (cap !== Eng.capText) { Eng.capText = cap; const ce = $('caption'); ce.classList.remove('show'); if (cap) { ce.textContent = cap; ce.style.fontSize = cap.length > 62 ? '34px' : '40px'; void ce.offsetWidth; ce.classList.add('show'); if (Eng.playing) SFX.pop(); }
+    const cm = $('capM'); cm.textContent = cap || '↻ Поверните телефон горизонтально — картинка станет больше'; cm.classList.toggle('hint', !cap); cm.style.borderColor = sc.color; }
+  let st = ''; for (const c of (sc.steps || [])) if (lt >= c[0] && lt < c[1]) st = c[2];
+  if (st !== Eng.stepText) { Eng.stepText = st; const se = $('step'); se.classList.toggle('show', !!st); if (st) { se.textContent = st; se.style.background = sc.color; } }
+  css($('chip'), 'opacity', sc.noChip ? '0' : '1');
+  css($('author'), 'color', sc.dark ? 'rgba(255,255,255,.75)' : 'rgba(60,63,90,.55)');
+  A.duckDemo = (sc.duck || []).some(d => lt >= d[0] && lt < d[1]);
+  // шкала
+  const k = t / Eng.total; $('fill').style.width = (k * 100) + '%'; $('knob').style.left = (k * 100) + '%';
+  $('time').textContent = fmt(t) + ' / ' + fmt(Eng.total);
+}
+function fireCues(t0, t1) {
+  for (let i = 0; i < SC.length; i++) {
+    const s0 = Eng.starts[i], sc = SC[i];
+    if (t1 < s0 || t0 > s0 + sc.dur) continue;
+    for (const c of sc.cues) { const ct = s0 + c[0]; if (ct >= t0 && ct < t1) try { c[1](); } catch (e) { console.warn(e); } }
+  }
+}
+function loop(now) {
+  if (Eng.playing) {
+    let dt = Math.min(.1, (now - Eng.last) / 1000);
+    const t0 = Eng.t; Eng.t = Math.min(Eng.total, Eng.t + dt);
+    fireCues(t0 === 0 ? -0.001 : t0, Eng.t);
+    if (VO.ready && Math.abs(VO.a.currentTime - Eng.t) > .35) VO.a.currentTime = Eng.t;
+    if (Eng.t >= Eng.total) { pause(); onEnd(); }
+  }
+  Eng.last = now; render(); updateMusicLevel(); requestAnimationFrame(loop);
+}
+function play() {
+  audioInit(); if (A.ctx && A.ctx.state !== 'running') A.ctx.resume();
+  if (Eng.t >= Eng.total - .05) seek(0);
+  Eng.playing = true; Eng.started = true; document.body.classList.remove('paused');
+  if ('speechSynthesis' in window && speechSynthesis.paused) speechSynthesis.resume();
+  if (VO.ready && !A.muted) { VO.a.currentTime = Eng.t; VO.a.play().catch(() => { }); }
+  $('bPlay').textContent = '⏸ Пауза'; UI.poke();
+}
+function pause() {
+  Eng.playing = false; document.body.classList.add('paused');
+  if (A.ctx && A.ctx.state === 'running') A.ctx.suspend();
+  if ('speechSynthesis' in window && speechSynthesis.speaking) speechSynthesis.pause();
+  if (VO.ready) VO.a.pause();
+  $('bPlay').textContent = Eng.t > 0 && Eng.t < Eng.total ? '▶ Продолжить' : '▶ Смотреть'; UI.poke(true);
+}
+function seek(t) {
+  speechStop(); Eng.t = clamp(t, 0, Eng.total); Eng.capText = null;
+  if (VO.ready) VO.a.currentTime = Eng.t;
+  if (Eng.playing) {   // реплика сцены, в середину которой попали
+    const i = sceneAt(Eng.t), lt = Eng.t - Eng.starts[i];
+    const near = SC[i].cues.filter(c => c[2] === 'say' && c[0] <= lt && lt - c[0] < .6); near.forEach(c => c[1]());
+  }
+  render();
+}
+function gotoScene(i) { i = clamp(i, 0, SC.length - 1); seek(Eng.starts[i] + .001); if (Eng.playing) SFX.whoosh(); }
+function onEnd() { $('bPlay').textContent = '↺ Ещё раз'; }
+/* озвучка из файла */
+const VO = { a: new Audio(), ready: false };
+
+/* ================= ПАНЕЛЬ УПРАВЛЕНИЯ ================= */
+const UI = {
+  tm: null,
+  poke(stay) {
+    $('ui').classList.remove('hide'); document.body.classList.remove('hidecur'); clearTimeout(this.tm);
+    if (!stay) this.tm = setTimeout(() => { if (Eng.playing && !document.body.classList.contains('portrait') && !$('settings').classList.contains('open')) { $('ui').classList.add('hide'); document.body.classList.add('hidecur'); } }, 2500);
+  }
+};
+function fit() {
+  const w = innerWidth, h = innerHeight, portrait = h > w * 1.1;
+  document.body.classList.toggle('portrait', portrait);
+  const s = Math.min(w / 1920, h / 1080), f = $('frame');
+  const top = portrait ? Math.max(6, (innerWidth * .04)) : (h - 1080 * s) / 2;
+  const sp = portrait ? w / 1920 : s;
+  f.style.transform = `translate(${portrait ? 0 : (w - 1920 * s) / 2}px,${top}px) scale(${sp})`;
+  const cm = $('capM'); if (portrait) { cm.style.top = (top + 1080 * sp + 12) + 'px'; }
+}
+function toggle() { if (!Eng.started) { startNow(); return; } Eng.playing ? pause() : play(); }
+function setMute(m) {
+  A.muted = m; $('bMute').textContent = m ? '🔇' : '🔊';
+  if (A.master) A.master.gain.value = m ? 0 : 1; if (m) speechStop(); VO.a.muted = m;
+}
+function setClean(on) { document.body.classList.toggle('clean', on); if (on) $('settings').classList.remove('open'); }
+function startNow() {
+  $('start').style.display = 'none'; setClean($('cleanStart').checked || /clean/.test(location.search + location.hash));
+  play();
+}
+function wireUI() {
+  $('bPlay').onclick = toggle;
+  $('bPrev').onclick = () => { const i = sceneAt(Eng.t), lt = Eng.t - Eng.starts[i]; gotoScene(lt > 2 ? i : i - 1); };
+  $('bNext').onclick = () => gotoScene(sceneAt(Eng.t) + 1);
+  $('bRestart').onclick = () => { seek(0); if (!Eng.playing) play(); };
+  $('bMute').onclick = () => setMute(!A.muted);
+  $('bFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => { }); };
+  $('bClean').onclick = () => setClean(true);
+  $('bSet').onclick = () => { $('settings').classList.toggle('open'); UI.poke(true); };
+  $('start').onclick = startNow;
+  const tr = $('track'); let drag = false;
+  const at = e => { const r = tr.getBoundingClientRect(); seek(clamp((e.clientX - r.left) / r.width) * Eng.total); };
+  tr.onpointerdown = e => { drag = true; tr.setPointerCapture(e.pointerId); at(e); };
+  tr.onpointermove = e => { if (drag) at(e); };
+  tr.onpointerup = () => { drag = false; };
+  Eng.starts.forEach((s, i) => { if (i) { const m = el('div', 'mk', tr); m.style.left = (s / Eng.total * 100) + '%'; m.title = SC[i].title; } });
+  addEventListener('mousemove', () => UI.poke(!Eng.playing));
+  addEventListener('pointerdown', e => { if (!e.target.closest('#ui,#settings,#start')) UI.poke(!Eng.playing); });
+  addEventListener('orientationchange', () => setTimeout(fit, 200));
+  if (!document.documentElement.requestFullscreen) $('bFull').style.display = 'none';
+  addEventListener('resize', fit);
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
+    const k = e.key.toLowerCase();
+    if (k === ' ' || k === 'k') { e.preventDefault(); toggle(); }
+    else if (k === 'arrowright') gotoScene(sceneAt(Eng.t) + 1);
+    else if (k === 'arrowleft') $('bPrev').onclick();
+    else if (k === 'm' || k === 'ь') setMute(!A.muted);
+    else if (k === 'f' || k === 'а') $('bFull').onclick();
+    else if (k === 'c' || k === 'с') setClean(!document.body.classList.contains('clean'));
+    else if (k === 'r' || k === 'к') $('bRestart').onclick();
+    else if (k === 'escape') setClean(false);
+    UI.poke(!Eng.playing);
+  });
+  // настройки голоса
+  if ('speechSynthesis' in window) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices; }
+  else $('sVoice').innerHTML = '<option>Синтез речи не поддерживается браузером</option>';
+  $('sVoice').onchange = e => { Voice.voice = Voice.list[e.target.value]; };
+  $('sVoiceOn').onchange = e => { Voice.on = e.target.checked; if (!Voice.on) speechStop(); };
+  $('sRate').oninput = e => { Voice.rate = +e.target.value; $('sRateV').textContent = Voice.rate.toFixed(2); };
+  $('sPitch').oninput = e => { Voice.pitch = +e.target.value; $('sPitchV').textContent = Voice.pitch.toFixed(2); };
+  $('sMusic').oninput = e => { A.musicVol = +e.target.value; $('sMusicV').textContent = Math.round(A.musicVol * 100) + '%'; };
+  $('sTest').onclick = () => { audioInit(); const was = Voice.fileMode; Voice.fileMode = false; speechStop(); speak('Привет, юные мультипликаторы! Готовы вспомнить секреты Скретча?'); Voice.fileMode = was; };
+  $('sFileBtn').onclick = () => $('sFile').click();
+  $('sFile').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    VO.a.src = URL.createObjectURL(f); VO.a.preload = 'auto';
+    VO.a.oncanplay = () => { VO.ready = true; Voice.fileMode = true; speechStop(); $('sVoiceOn').checked = false; $('sInfo').textContent = '✅ Загружена озвучка «' + f.name + '». Синтезатор речи отключён, файл звучит синхронно с видео.'; if (Eng.playing) { VO.a.currentTime = Eng.t; VO.a.play(); } };
+  };
+}
+
+
+/* ================= ГРАФИКА: ПЕРСОНАЖИ И ДЕКОРАЦИИ ================= */
+function catSVG(w = 200, cls = '') {
+  return `<svg class="${cls}" width="${w}" height="${w * 1.25}" viewBox="0 0 200 250" overflow="visible">
+<g stroke="#7A4A12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60 190 C18 188 6 146 30 118" fill="none" stroke-width="22"/><path d="M60 190 C18 188 6 146 30 118" fill="none" stroke="#F9A12E" stroke-width="14"/>
+<ellipse cx="78" cy="230" rx="21" ry="13" fill="#F9A12E"/><ellipse cx="124" cy="230" rx="21" ry="13" fill="#F9A12E"/>
+<ellipse cx="100" cy="182" rx="46" ry="50" fill="#F9A12E"/><ellipse cx="103" cy="192" rx="27" ry="32" fill="#FFF1D6" stroke="none"/>
+<g class="armL" style="transform-origin:62px 150px"><ellipse cx="56" cy="172" rx="13" ry="27" fill="#F9A12E" transform="rotate(22 56 172)"/></g>
+<g class="armR" style="transform-origin:138px 152px"><ellipse cx="150" cy="128" rx="13" ry="28" fill="#F9A12E" transform="rotate(-30 150 128)"/><circle cx="158" cy="104" r="11" fill="#F9A12E"/></g>
+<path d="M46 74 L48 16 L94 48 Z" fill="#F9A12E"/><path d="M154 74 L152 16 L106 48 Z" fill="#F9A12E"/>
+<path d="M56 60 L57 32 L80 48Z" fill="#FFB3C1" stroke="none"/><path d="M144 60 L143 32 L120 48Z" fill="#FFB3C1" stroke="none"/>
+<ellipse cx="100" cy="94" rx="64" ry="54" fill="#F9A12E"/>
+<ellipse cx="100" cy="116" rx="31" ry="20" fill="#FFF1D6" stroke="none"/>
+<g class="eyes"><ellipse cx="77" cy="86" rx="14" ry="17" fill="#fff" stroke-width="3"/><ellipse cx="123" cy="86" rx="14" ry="17" fill="#fff" stroke-width="3"/>
+<circle cx="81" cy="90" r="7.5" fill="#1d1d1d" stroke="none"/><circle cx="127" cy="90" r="7.5" fill="#1d1d1d" stroke="none"/>
+<circle cx="84" cy="86" r="2.6" fill="#fff" stroke="none"/><circle cx="130" cy="86" r="2.6" fill="#fff" stroke="none"/></g>
+<circle cx="62" cy="112" r="8" fill="#FF8FA3" opacity=".5" stroke="none"/><circle cx="138" cy="112" r="8" fill="#FF8FA3" opacity=".5" stroke="none"/>
+<path d="M93 106 Q101 101 109 106 Q101 114 93 106Z" fill="#E85D75" stroke-width="2"/>
+<path d="M89 119 Q95 126 101 119 Q107 126 113 119" fill="none" stroke-width="3"/>
+<path d="M70 112 L44 106 M70 118 L45 122 M132 112 L158 106 M132 118 L157 122" stroke-width="2.4"/>
+<g><path d="M50 54 Q60 18 106 20 Q150 22 150 46 Q120 40 50 54Z" fill="#E53935" stroke="#8E1B1B"/><circle cx="104" cy="16" r="6" fill="#B71C1C" stroke="#8E1B1B" stroke-width="2"/></g>
+</g></svg>`;
+}
+function goboSVG(w = 160) {
+  return `<svg width="${w}" height="${w * 1.25}" viewBox="0 0 160 200" overflow="visible"><g stroke-linejoin="round" stroke-linecap="round">
+<path d="M34 66 L20 14 L58 46Z" fill="#9C6ADE" stroke="#5E3A99" stroke-width="4"/><path d="M126 66 L140 14 L102 46Z" fill="#9C6ADE" stroke="#5E3A99" stroke-width="4"/>
+<ellipse cx="56" cy="186" rx="20" ry="11" fill="#FF8A3D" stroke="#B4511A" stroke-width="4"/><ellipse cx="104" cy="186" rx="20" ry="11" fill="#FF8A3D" stroke="#B4511A" stroke-width="4"/>
+<g class="armL" style="transform-origin:28px 120px"><ellipse cx="18" cy="128" rx="11" ry="22" fill="#FFD54F" stroke="#B8860B" stroke-width="4" transform="rotate(20 18 128)"/></g>
+<g class="armR" style="transform-origin:132px 120px"><ellipse cx="142" cy="128" rx="11" ry="22" fill="#FFD54F" stroke="#B8860B" stroke-width="4" transform="rotate(-20 142 128)"/></g>
+<ellipse cx="80" cy="112" rx="62" ry="68" fill="#FFD54F" stroke="#B8860B" stroke-width="4"/>
+<ellipse cx="80" cy="132" rx="38" ry="32" fill="#FFF3B0"/>
+<circle cx="80" cy="84" r="29" fill="#fff" stroke="#B8860B" stroke-width="4"/><circle cx="85" cy="88" r="14" fill="#2b2b2b"/><circle cx="90" cy="82" r="4.5" fill="#fff"/>
+<path d="M56 128 Q80 152 104 128 Z" fill="#E85D75" stroke="#8B3A3A" stroke-width="3"/></g></svg>`;
+}
+function gigaSVG(w = 160) {
+  return `<svg width="${w}" height="${w * 1.3}" viewBox="0 0 160 208" overflow="visible"><g stroke="#5B3FA8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M58 40 Q50 18 40 10" fill="none"/><path d="M102 40 Q110 18 120 10" fill="none"/><circle cx="40" cy="10" r="9" fill="#FFD54F"/><circle cx="120" cy="10" r="9" fill="#FFD54F"/>
+<ellipse cx="58" cy="194" rx="19" ry="11" fill="#7E57C2"/><ellipse cx="102" cy="194" rx="19" ry="11" fill="#7E57C2"/>
+<g class="armL" style="transform-origin:30px 120px"><ellipse cx="20" cy="130" rx="11" ry="23" fill="#B39DFF" transform="rotate(25 20 130)"/></g>
+<g class="armR" style="transform-origin:130px 120px"><ellipse cx="140" cy="130" rx="11" ry="23" fill="#B39DFF" transform="rotate(-25 140 130)"/></g>
+<path d="M80 34 C130 34 146 80 144 128 C142 170 118 188 80 188 C42 188 18 170 16 128 C14 80 30 34 80 34Z" fill="#B39DFF"/>
+<ellipse cx="80" cy="140" rx="36" ry="32" fill="#E3DAFF" stroke="none"/>
+<ellipse cx="60" cy="88" rx="14" ry="17" fill="#fff" stroke-width="3"/><ellipse cx="100" cy="88" rx="14" ry="17" fill="#fff" stroke-width="3"/>
+<circle cx="62" cy="92" r="7" fill="#2b2b2b" stroke="none"/><circle cx="102" cy="92" r="7" fill="#2b2b2b" stroke="none"/><circle cx="65" cy="88" r="2.5" fill="#fff" stroke="none"/><circle cx="105" cy="88" r="2.5" fill="#fff" stroke="none"/>
+<circle cx="44" cy="114" r="8" fill="#FF8FC8" opacity=".6" stroke="none"/><circle cx="116" cy="114" r="8" fill="#FF8FC8" opacity=".6" stroke="none"/>
+<path d="M62 116 Q80 134 98 116" fill="none" stroke-width="4"/></g></svg>`;
+}
+function starPts(cx, cy, R, r) { let s = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; s += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1); } return s + 'Z'; }
+function starSVG(w = 90, fill = '#FFD43B') { return `<svg width="${w}" height="${w}" viewBox="0 0 100 100"><path class="sfill" d="${starPts(50, 52, 46, 20)}" fill="${fill}" stroke="#C98A00" stroke-width="4" stroke-linejoin="round"/></svg>`; }
+function treeSVG(w = 120) {
+  return `<svg width="${w}" height="${w * 1.4}" viewBox="0 0 100 140" overflow="visible"><rect x="42" y="112" width="16" height="24" rx="3" fill="#8D5524" stroke="#5D3615" stroke-width="3"/>
+<path d="M50 4 L78 46 L64 46 L88 80 L70 80 L96 116 L4 116 L30 80 L12 80 L36 46 L22 46Z" fill="#2E9E4F" stroke="#1B6B33" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M50 4 L62 22 Q56 26 50 22 Q44 26 38 22Z M24 46 Q34 50 40 46 Q48 52 56 46 Q64 50 76 46 L64 46 L70 54 Q60 58 50 54 Q40 58 30 54Z M14 80 Q26 85 36 80 Q50 87 64 80 Q74 85 86 80 L74 88 Q62 92 50 88 Q38 92 26 88Z" fill="#fff" opacity=".9"/></svg>`;
+}
+function winterSVG(w, h, extra = '') {
+  let flakes = ''; for (let i = 0; i < 40; i++) { const x = (i * 97) % 480, y = (i * 53) % 230, r = 1.5 + (i % 3); flakes += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".85"/>`; }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 480 360" preserveAspectRatio="none"><defs><linearGradient id="sky${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EC8F7"/><stop offset="1" stop-color="#E4F5FF"/></linearGradient></defs>
+<rect width="480" height="360" fill="url(#sky${w})"/><circle cx="400" cy="60" r="28" fill="#FFF7CF"/>
+<path d="M0 230 Q90 190 180 225 T360 215 T480 220 V360 H0Z" fill="#DDEFFB"/><path d="M0 270 Q120 240 240 268 T480 262 V360 H0Z" fill="#fff"/>${flakes}${extra}</svg>`;
+}
+function bubble(parent, text, think) { const b = el('div', 'bubble' + (think ? ' think' : ''), parent); b.textContent = text; show(b, 0); return b; }
+function showBubble(b, lt, a, z, x, y) {   // всплывающее облачко
+  const v = lt >= a && lt < z; if (!v) { show(b, 0); return; }
+  const k = pop(lt, a, .35), f = clamp((z - lt) / .2);
+  show(b, f); css(b, 'left', x + 'px'); css(b, 'top', y + 'px'); xf(b, `scale(${k})`);
+}
+
+/* ================= БЛОКИ SCRATCH 3.0 ================= */
+const BC = { looks: ['#9966FF', '#774DCB', '#855CD6'], sound: ['#CF63CF', '#BD42BD', '#C94FC9'], events: ['#FFBF00', '#CC9900', '#E6AC00'], control: ['#FFAB19', '#CF8B17', '#EC9C13'], motion: ['#4C97FF', '#3373CC', '#4280D7'] };
+const BF = '500 16px "Helvetica Neue",Helvetica,Arial,sans-serif';
+const NOTCH_TOP = 'H12 c2,0 3,1 4,2 l4,4 c1,1 2,2 4,2 h12 c2,0 3,-1 4,-2 l4,-4 c1,-1 2,-2 4,-2';
+const NOTCH_BOT = 'H48 c-2,0 -3,1 -4,2 l-4,4 c-1,1 -2,2 -4,2 h-12 c-2,0 -3,-1 -4,-2 l-4,-4 c-1,-1 -2,-2 -4,-2';
+const FLAG = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M4 2 v22" stroke="#45993D" stroke-width="2.6" stroke-linecap="round"/><path d="M5 3 c4-3 8 3 12 0 s6-1 6-1 v12 c-3 2-7-2-11 1 s-7 0-7 0Z" fill="#4CBF56" stroke="#45993D" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+function makeBlock(cat, parts, o = {}) {
+  const [fill, stroke, sec] = BC[cat], hat = !!o.hat, top = hat ? 16 : 0, H = 48, cy = top + 24;
+  let x = 12, inner = '';
+  for (const p of parts) {
+    if (typeof p === 'string') { inner += `<text x="${x}" y="${cy + 5.5}" fill="#fff" style="font:${BF}">${esc(p)}</text>`; x += measure(p, BF) + 8; }
+    else if (p.t != null || p.n != null) { const s = p.t != null ? p.t : p.n, w = Math.max(40, measure(s, BF) + 24); inner += `<rect x="${x}" y="${cy - 16}" width="${w}" height="32" rx="16" fill="#fff" stroke="${stroke}" stroke-opacity=".45"/><text x="${x + w / 2}" y="${cy + 5.5}" text-anchor="middle" fill="#575E75" style="font:${BF}">${esc(s)}</text>`; x += w + 8; }
+    else if (p.d != null) { const w = measure(p.d, BF) + 46; inner += `<rect x="${x}" y="${cy - 16}" width="${w}" height="32" rx="16" fill="${sec}" stroke="${stroke}"/><text x="${x + 12}" y="${cy + 5.5}" fill="#fff" style="font:${BF}">${esc(p.d)}</text><path d="M${x + w - 24} ${cy - 3} l6 6 l6 -6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`; x += w + 8; }
+    else if (p.flag) { inner += FLAG(x, cy - 13); x += 34; }
+  }
+  const W = Math.max(hat ? 112 : 64, x + 4);
+  const path = hat
+    ? `M0,16 c25,-22 71,-22 96,0 H${W - 4} a4,4 0 0 1 4,4 V${top + H - 4} a4,4 0 0 1 -4,4 ${NOTCH_BOT} H4 a4,4 0 0 1 -4,-4 z`
+    : `M0,4 A4,4 0 0 1 4,0 ${NOTCH_TOP} H${W - 4} a4,4 0 0 1 4,4 V${H - 4} a4,4 0 0 1 -4,4 ${NOTCH_BOT} H4 a4,4 0 0 1 -4,-4 z`;
+  const s = o.s || 1, Ht = top + H + 8;
+  const e = el('div', 'blk', o.parent || null, `<svg width="${(W + 2) * s}" height="${(Ht + 2) * s}" viewBox="-1 -1 ${W + 2} ${Ht + 2}"><path d="${path}" fill="${fill}" stroke="${stroke}" stroke-width="1"/>${inner}</svg>`);
+  return { el: e, w: W * s, h: (top + H) * s, s };
+}
+function setPos(b, x, y, extra = '') { xf(b.el, `translate(${x}px,${y}px)${extra}`); }
+
+/* ================= ИНТЕРФЕЙС SCRATCH 3.0 ================= */
+const CATS = [['Движение', '#4C97FF'], ['Внешний вид', '#9966FF'], ['Звук', '#CF63CF'], ['События', '#FFBF00'], ['Управление', '#FFAB19'], ['Сенсоры', '#5CB1D6'], ['Операторы', '#59C059'], ['Переменные', '#FF8C1A'], ['Мои блоки', '#FF6680']];
+const ICO = {
+  code: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="6" rx="2" fill="#4C97FF"/><rect x="3" y="12" width="18" height="6" rx="2" fill="#9966FF"/></svg>',
+  cost: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 3l6 6-9 9-4 1 1-4z" fill="#FFAB19" stroke="#CF8B17"/><path d="M5 17c-2 1-2 4-3 4 3 0 6-1 6-3" fill="#575E75"/></svg>',
+  snd: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#CF63CF"/><path d="M15 8c2 2 2 6 0 8M18 5c4 4 4 10 0 14" stroke="#CF63CF" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  stop: '<svg width="28" height="28" viewBox="0 0 20 20"><path d="M6 1h8l5 5v8l-5 5H6l-5-5V6z" fill="#EC5959" stroke="#B84848"/></svg>',
+  addSprite: '<svg width="34" height="34" viewBox="0 0 24 24"><path d="M6 4l3 4h6l3-4 1 7c0 5-3 8-7 8s-7-3-7-8z" fill="#fff"/><circle cx="9.5" cy="12" r="1.3" fill="#855CD6"/><circle cx="14.5" cy="12" r="1.3" fill="#855CD6"/></svg>',
+  addSound: '<svg width="34" height="34" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path d="M16 9v6M13 12h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  addCost: '<svg width="34" height="34" viewBox="0 0 24 24"><path d="M15 3l6 6-9 9-4 1 1-4z" fill="#fff"/></svg>'
+};
+function scratchUI(root, o) {
+  const r = { pb: {}, sec: {}, cats: {} };
+  const w = r.win = el('div', 'sw', root);
+  el('div', 'sw-menu', w, `<span class="sw-logo">Scratch</span><span class="sw-mi">🌐</span><span class="sw-mi">Файл</span><span class="sw-mi">Редактировать</span><span class="sw-mi">💡 Руководства</span><span class="sw-title">${o.project || 'Мой мультфильм'}</span><span class="sw-share">Поделиться</span><span class="sw-mi" style="margin-left:6px">↗ Смотреть страницу проекта</span>`);
+  const L = el('div', 'sw-left', w), tabs = el('div', 'sw-tabs', L);
+  r.tabs = { code: el('div', 'sw-tab on', tabs, ICO.code + '<span>Код</span>'), cost: el('div', 'sw-tab', tabs, ICO.cost + '<span>Костюмы</span>'), snd: el('div', 'sw-tab', tabs, ICO.snd + '<span>Звуки</span>') };
+  const body = el('div', 'sw-body', L);
+  r.codeView = el('div', null, body); r.codeView.style.cssText = 'position:absolute;inset:0';
+  const cats = el('div', 'sw-cats', r.codeView);
+  CATS.forEach(([n, c]) => { const d = el('div', 'sw-cat', cats, `<i style="background:${c}"></i><span>${n.replace(' ', '<br>')}</span>`); r.cats[n] = d; });
+  const pal = el('div', 'sw-pal', r.codeView); r.pin = el('div', 'sw-pin', pal);
+  let y = 14;
+  (o.palette || []).forEach(sec => {
+    r.sec[sec.name] = y - 10; const h = el('div', 'sw-sec', r.pin); h.textContent = sec.name; h.style.top = y + 'px'; y += 36;
+    sec.blocks.forEach(b => { const bl = makeBlock(sec.cat, b.parts, { hat: b.hat, parent: r.pin }); setPos(bl, 16, y); r.pb[b.key || b.parts[0]] = { b: bl, x: 16, y }; bl.y = y; y += bl.h + 22; });
+    y += 18;
+  });
+  r.palH = y;
+  r.code = el('div', 'sw-code', r.codeView);
+  el('div', 'sw-zoom', r.code, '<div>+</div><div>−</div><div>=</div>');
+  r.editor = el('div', 'sw-editor', body);
+  const R = el('div', 'sw-right', w), sh = el('div', 'sw-sh', R);
+  r.flag = el('div', 'sw-btn', sh, `<svg width="30" height="30" viewBox="0 0 30 30">${FLAG(2, 2, 1.05)}</svg>`);
+  r.stop = el('div', 'sw-btn', sh, ICO.stop);
+  el('div', null, sh).style.flex = '1';
+  el('div', 'sw-btn', sh, '<svg width="22" height="18"><rect x="1" y="1" width="9" height="16" rx="2" fill="none" stroke="#855CD6" stroke-width="2"/><rect x="12" y="1" width="9" height="16" rx="2" fill="#855CD6"/></svg>');
+  el('div', 'sw-btn on', sh, '<svg width="22" height="18"><rect x="1" y="1" width="20" height="16" rx="2" fill="#855CD6"/></svg>');
+  el('div', 'sw-btn', sh, '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" stroke="#855CD6" stroke-width="2.2" fill="none"/></svg>');
+  r.stageBox = el('div', 'sw-stage', R); r.stage = el('div', 'sw-sin', r.stageBox, o.stageHTML || '');
+  const sp = el('div', 'sw-sp', R);
+  const info = el('div', 'sw-info', sp);
+  info.innerHTML = `<span>Спрайт</span><span class="sw-inp" style="min-width:110px">${o.sprites[o.sel || 0].name}</span><span>↔ x</span><span class="sw-inp">0</span><span>↕ y</span><span class="sw-inp">0</span><span style="width:100%;height:0"></span><span>Показать</span><span class="sw-inp" style="background:#E9F1FC;color:#855CD6">👁</span><span>Размер</span><span class="sw-inp">100</span><span>Направление</span><span class="sw-inp">90</span>`;
+  r.spName = info.children[1];
+  const tl = el('div', 'sw-tiles', sp); r.tiles = [];
+  o.sprites.forEach((s, i) => { const t = el('div', 'sw-tile' + (i === (o.sel || 0) ? ' on' : ''), tl, s.svg + `<span>${s.name}</span>`); r.tiles.push(t); });
+  const add = el('div', 'sw-add', sp, ICO.addSprite); add.style.right = '16px'; add.style.bottom = '14px';
+  r.stsel = el('div', 'sw-stsel', R, `<b>Сцена</b><div class="sw-stthumb">${o.stageThumb || '<div style="width:100%;height:100%;background:#fff"></div>'}</div><span>Фоны</span><span>1</span>`);
+  r.setTab = name => { cls(r.tabs.code, 'on', name === 'code'); cls(r.tabs.cost, 'on', name === 'cost'); cls(r.tabs.snd, 'on', name === 'snd'); css(r.codeView, 'display', name === 'code' ? 'block' : 'none'); css(r.editor, 'display', name === 'code' ? 'none' : 'block'); };
+  r.selCat = name => { for (const k in r.cats) cls(r.cats[k], 'on', k === name); };
+  r.selTile = i => { r.tiles.forEach((t, j) => cls(t, 'on', j === i)); cls(r.stsel, 'on', i < 0); if (i >= 0) txt(r.spName, o.sprites[i].name); };
+  r.scroll = v => xf(r.pin, `translateY(${-v}px)`);
+  r.pbPos = k => { const p = P(r.pin, 0, 0); return { x: p.x + r.pb[k].x, y: p.y + r.pb[k].y }; };
+  r.stK = 632 / 480;
+  r.st = (x, y) => { const p = P(r.stageBox, 0, 0); return { x: p.x + 1 + x * r.stK, y: p.y + 1 + y * r.stK }; };
+  return r;
+}
+/* курсор: удобные построители ключей */
+function CK() {
+  const k = [], c = [], ty = [];
+  const api = {
+    at(t, p, mode) { k.push([t, p.x, p.y, mode]); return api; },
+    click(t, p) { if (p) k.push([t - .02, p.x, p.y]); c.push(t); return api; },
+    type(t, v) { ty.push([t, v]); return api; },
+    done(sc) { k.sort((a, b) => a[0] - b[0]); sc.cursor = k; sc.clicks = c; sc.curType = ty.sort((a, b) => a[0] - b[0]); }
+  };
+  return api;
+}
+function dragAt(sc, lt, t0, t1, off, drop) {
+  if (lt < t0) return null; if (lt >= t1) return drop;
+  const c = curState(sc, lt); return { x: c.x - off.x, y: c.y - off.y };
+}
+function addScene(d) { d.cues = d.cues || []; SC.push(d); }
+function finalize() {
+  let s = 0;
+  SC.forEach((sc, i) => {
+    Eng.starts.push(s); s += sc.dur;
+    sc.root = el('div', 'scene', $('scenes')); sc.camEl = el('div', 'cam', sc.root);
+    sc.root.classList.add('on'); sc.build(sc.camEl); sc.root.classList.remove('on');
+    (sc.clicks || []).forEach(c => sc.cues.push([c, SFX.click]));
+    (sc.say || []).forEach(([t, text, o]) => sc.cues.push([t, () => speak(text, o), 'say']));
+    if (i) sc.cues.push([0, SFX.whoosh]);
+  });
+  Eng.total = s;
+}
+
+
+/* ================= СЦЕНА 1. ВСТУПЛЕНИЕ ================= */
+addScene({
+  title: 'Вступление', dur: 5, color: '#FF8C1A', noChip: true,
+  say: [[.3, 'Привет, юные мультипликаторы! Готовы вспомнить секреты Скретча? Тогда начинаем!']],
+  build(root) {
+    const R = this.r = {};
+    el('div', 'bgsoft', root);
+    for (let i = 0; i < 14; i++) { const b = el('div', 'blob', root); const s = 40 + (i * 37) % 120; place(b, (i * 263) % 1880, (i * 151) % 1000, s, s); b.style.background = ['#FFBF00', '#4C97FF', '#9966FF', '#CF63CF', '#59C059'][i % 5]; R['b' + i] = b; }
+    R.title = el('div', 'abs', root, 'Вспомним секреты Scratch!');
+    R.title.style.cssText += 'left:0;width:1920px;top:110px;text-align:center;font-size:118px;font-weight:900;color:#2E3152;letter-spacing:-2px;text-shadow:0 6px 0 #FFBF00';
+    R.sub = el('div', 'abs', root, '<span class="pill" style="background:#9966FF;font-size:44px;padding:12px 40px">🎬 Школа юных мультипликаторов</span>');
+    R.sub.style.cssText += 'left:0;width:1920px;top:290px;text-align:center';
+    // хлопушка
+    R.clap = el('div', 'abs', root, `<svg width="560" height="470" viewBox="0 0 280 235" overflow="visible">
+<rect x="10" y="60" width="260" height="170" rx="10" fill="#2E3152"/>
+<rect x="24" y="100" width="232" height="2" fill="#fff" opacity=".6"/><rect x="24" y="148" width="232" height="2" fill="#fff" opacity=".6"/><rect x="140" y="100" width="2" height="118" fill="#fff" opacity=".6"/>
+<text x="30" y="90" fill="#fff" font-size="20" font-weight="800" font-family="Segoe UI">SCRATCH · МУЛЬТ</text>
+<text x="34" y="135" fill="#FFBF00" font-size="18" font-weight="700" font-family="Segoe UI">СЦЕНА 1</text><text x="150" y="135" fill="#FFBF00" font-size="18" font-weight="700" font-family="Segoe UI">ДУБЛЬ 1</text>
+<text x="34" y="185" fill="#fff" font-size="16" font-family="Segoe UI">Режиссёр: Кот</text><text x="150" y="185" fill="#fff" font-size="16" font-family="Segoe UI">2 класс</text>
+<g><rect x="10" y="40" width="260" height="22" fill="#fff"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${18 + i * 44} 40 h22 l-14 22 h-22z" fill="#2E3152"/>`).join('')}</g>
+<g class="top" style="transform-origin:12px 40px"><rect x="10" y="16" width="260" height="22" fill="#fff" stroke="#2E3152" stroke-width="2"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${30 + i * 44} 16 h22 l14 22 h-22z" fill="#2E3152"/>`).join('')}</g>
+<circle cx="18" cy="40" r="7" fill="#9AA1B7" stroke="#2E3152" stroke-width="2"/></svg>`);
+    place(R.clap, 260, 430); R.top = R.clap.querySelector('.top');
+    R.cat = el('div', 'abs', root, catSVG(330)); place(R.cat, 1380, 560);
+    R.bub = el('div', 'bigbubble', root, 'Давайте вспомним, чему<br>мы научились за эту четверть!'); place(R.bub, 900, 470);
+    this.cues.push([.25, SFX.pop], [1.1, SFX.pop], [4.15, SFX.clap]);
+  },
+  update(t) {
+    const R = this.r;
+    for (let i = 0; i < 14; i++) xf(R['b' + i], `translateY(${Math.sin(t * 1.2 + i) * 16}px)`);
+    const k = pop(t, .1, .7); xf(R.title, `scale(${k})`); show(R.title, clamp(k));
+    show(R.sub, pr(t, .6, 1)); xf(R.sub, `translateY(${(1 - pe(t, .6, 1.1)) * 30}px)`);
+    show(R.clap, pr(t, .2, .6)); xf(R.clap, `translateX(${(1 - pe(t, .2, .9)) * -200}px) rotate(${(1 - pe(t, .2, .9)) * -12}deg)`);
+    const open = t < 4.15 ? -28 * pe(t, .5, 1.1) : -28 * (1 - pe(t, 4.0, 4.15));
+    xf(R.top, `rotate(${t > 4.15 ? 0 : open}deg)`);
+    const ck = pop(t, .9, .6); xf(R.cat, `translateY(${(1 - ck) * 400}px)`);
+    xf(R.cat.querySelector('.armR'), `rotate(${Math.sin(t * 7) * 18}deg)`);
+    show(R.bub, pop(t, 1.6, .5) > 0 ? 1 : 0); xf(R.bub, `scale(${pop(t, 1.6, .5)})`); R.bub.style.transformOrigin = '85% 120%';  },
+  cam: [[0, 1, 960, 540], [4.1, 1.02, 960, 540], [5, 1.06, 960, 560]]
+});
+
+/* ================= СЦЕНА 2. КЛАВИАТУРА ================= */
+addScene({
+  title: 'Знакомство с клавиатурой', dur: 25, color: '#4C97FF',
+  caps: [[1.2, 6.4, 'Алфавитно-цифровые клавиши — буквы и цифры'], [4.6, 6.4, 'Клавиши управления — помощники при наборе текста'],
+  [6.5, 10, 'Enter — переход на новую строку'], [10, 13, 'Shift + буква — ввод заглавной буквы'], [13, 16.5, 'Backspace — удаляет символ слева от курсора'],
+  [16.5, 20, 'Delete — удаляет символ справа от курсора'], [20, 23.5, 'Пробел — разделяет слова'], [23.5, 25, 'Клавиши управления помогают редактировать текст']],
+  say: [[.6, 'Посмотрите на клавиатуру! Голубые клавиши — это буквы и цифры.'], [4.6, 'А помните, для чего нужна эта клавиша? Смотрите внимательно!'],
+  [7.6, 'Энтер — и мы на новой строке!'], [10.1, 'Держим Шифт — и буква становится заглавной!'], [13.1, 'Бэкспейс стирает букву слева от курсора.'],
+  [16.6, 'А Делит — стирает справа!'], [20.1, 'Пробел разделяет слова. Вот так!']],
+  build(root) {
+    el('div', 'bgsoft', root);
+    const U = 76, G = 6, X0 = 233 + 24, Y0 = 392 + 22, kb = el('div', 'kb', root); place(kb, 233, 392, 1454, 492);
+    this.keys = []; this.K = {};
+    const add = (id, x, y, w, h, html, type, extra = '') => {
+      const k = el('div', 'key ' + extra, root, html); place(k, X0 + x * U, Y0 + y, w * U - G, h);
+      const o = { el: k, id, type }; this.keys.push(o); if (id) this.K[id] = o; return o;
+    };
+    const FY = 0, FH = U * .72, RY = i => FH + 18 + i * U, RH = U - G;
+    add('esc', 0, FY, 1, FH, '<div class="nmc">Esc</div>', 'f', 'fn');
+    [[2, 1], [6.5, 5], [11, 9]].forEach(([sx, n]) => { for (let i = 0; i < 4; i++) add('F' + (n + i), sx + i, FY, 1, FH, `<div class="nmc">F${n + i}</div>`, 'f', 'fn'); });
+    ['PrtSc', 'ScrLk', 'Pause'].forEach((n, i) => add(null, 15.5 + i, FY, 1, FH, `<div class="nmc">${n}</div>`, 'f', 'fn'));
+    const L = (lat, cyr) => `<span class="lat">${lat}</span><span class="cyr">${cyr}</span>`;
+    // ряд 1
+    let x = 0; add('yo', x, RY(0), 1, RH, L('~', 'Ё'), 'a'); x++;
+    '1234567890'.split('').forEach((d, i) => { add('d' + d, x, RY(0), 1, RH, `<span class="sym">${'!@#$%^&*()'[i]}</span><span class="dig">${d}</span>`, 'a'); x++; });
+    add('minus', x++, RY(0), 1, RH, `<span class="sym">_</span><span class="dig">-</span>`, 'a'); add('eq', x++, RY(0), 1, RH, `<span class="sym">+</span><span class="dig">=</span>`, 'a');
+    add('bs', x, RY(0), 2, RH, '<div class="nmc">⟵ Backspace</div>', 'c');
+    // ряд 2
+    add('tab', 0, RY(1), 1.5, RH, '<div class="nm">Tab ⇥</div>', 's'); x = 1.5;
+    const r2 = 'QЙ WЦ EУ RК TЕ YН UГ IШ OЩ PЗ [Х ]Ъ'.split(' ');
+    r2.forEach(p => { add('k' + p[0], x++, RY(1), 1, RH, L(p[0], p[1]), 'a'); });
+    add('bsl', x, RY(1), 1.5, RH, L('\\', '/'), 'a');
+    // ряд 3
+    add('caps', 0, RY(2), 1.75, RH, '<div class="nm">Caps Lock</div>', 's'); x = 1.75;
+    'AФ SЫ DВ FА GП HР JО KЛ LД ;Ж \'Э'.split(' ').forEach(p => { add('k' + p[0], x++, RY(2), 1, RH, L(p[0], p[1]), 'a'); });
+    add('enter', x, RY(2), 2.25, RH, '<div class="nmc">Enter ↵</div>', 'c');
+    // ряд 4
+    add('shl', 0, RY(3), 2.25, RH, '<div class="nm">⇧ Shift</div>', 'c'); x = 2.25;
+    'ZЯ XЧ CС VМ BИ NТ MЬ ,Б .Ю /.'.split(' ').forEach(p => { add('k' + p[0], x++, RY(3), 1, RH, L(p[0], p[1]), 'a'); });
+    add('shr', x, RY(3), 2.75, RH, '<div class="nm">⇧ Shift</div>', 'c');
+    // ряд 5
+    x = 0;[['ctl', 'Ctrl'], ['win', '⊞'], ['alt', 'Alt']].forEach(([id, n]) => { add(id, x, RY(4), 1.25, RH, `<div class="nmc">${n}</div>`, 's'); x += 1.25; });
+    add('space', x, RY(4), 6.25, RH, '<div class="nmc">Пробел</div>', 'c'); x += 6.25;
+    [['altr', 'Alt'], ['winr', '⊞'], ['menu', '☰'], ['ctr', 'Ctrl']].forEach(([id, n]) => { add(id, x, RY(4), 1.25, RH, `<div class="nmc">${n}</div>`, 's'); x += 1.25; });
+    // блок навигации
+    [['ins', 'Insert'], ['home', 'Home'], ['pgu', 'PgUp']].forEach(([id, n], i) => add(id, 15.5 + i, RY(0), 1, RH, `<div class="nmc" style="font-size:15px">${n}</div>`, 's'));
+    [['del', 'Delete'], ['end', 'End'], ['pgd', 'PgDn']].forEach(([id, n], i) => add(id, 15.5 + i, RY(1), 1, RH, `<div class="nmc" style="font-size:15px">${n}</div>`, id === 'del' ? 'c' : 's'));
+    add('up', 16.5, RY(3), 1, RH, '<div class="nmc">↑</div>', 's');
+    [['left', '←'], ['down', '↓'], ['right', '→']].forEach(([id, n], i) => add(id, 15.5 + i, RY(4), 1, RH, `<div class="nmc">${n}</div>`, 's'));
+    this.keys.forEach((k, i) => { k.ord = (k.el.offsetLeft + k.el.offsetTop * 2) / 3600; });
+    // экран с текстом
+    this.scr = el('div', 'screen', root); place(this.scr, 460, 120, 1000, 236);
+    this.tag = el('div', 'abs', root); place(this.tag, 460, 92); this.tag.style.cssText += 'height:52px;padding:0 24px;border-radius:26px;background:#FF8C1A;color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;z-index:3';
+    // звуки клавиш
+    this.typing = [[1.6, 'V', 'м'], [1.85, 'E', 'у'], [2.1, 'K', 'л'], [2.35, 'M', 'ь'], [2.6, 'N', 'т'], [2.85, 'B', 'и'], [3.1, 'R', 'к'], [3.5, '1', '1'], [3.75, '2', '2'], [4.0, '3', '3']];
+    this.typing.forEach(([t]) => this.cues.push([t, SFX.key]));
+    this.press = [[8.0, 'enter'], [11.2, 'shl'], [11.6, 'kF'], [14.8, 'bs'], [18.3, 'del'], [21.8, 'space']];
+    this.press.forEach(([t]) => this.cues.push([t, SFX.key]));
+    this.cues.push([1.2, SFX.sparkle], [4.6, SFX.sparkle]);
+  },
+  text(s, caret, mark) {   // текст + курсор
+    let h = ''; for (let i = 0; i <= s.length; i++) { if (i === caret) h += '<span class="caret"></span>'; if (i < s.length) { const c = esc(s[i]); h += i === mark ? `<span class="${s[i] === ' ' ? 'gapmark' : 'mark'}">${c === ' ' ? '&nbsp;' : c}</span>` : c; } }
+    return h;
+  },
+  update(t) {
+    const kbIn = clamp(t / .9);
+    let s = '', caret = 0, mark = -1, tag = '', focus = null;
+    // набор «мультик123»
+    if (t < 6.5) { const n = this.typing.filter(p => t >= p[0]).length; s = this.typing.slice(0, n).map(p => p[2]).join(''); caret = s.length; }
+    else if (t < 10) { s = t < 8 ? 'Привет' : 'Привет\n'; caret = s.length; tag = 'Enter'; focus = ['enter']; }
+    else if (t < 13) { s = t < 11.6 ? 'Привет\n' : 'Привет\nА'; caret = s.length; tag = 'Shift + А'; focus = ['shl', 'kF']; }
+    else if (t < 16.5) { s = t < 14.8 ? 'КОТТ' : 'КОТ'; caret = s.length; mark = t < 14.8 && t > 13.8 ? 3 : -1; tag = 'Backspace'; focus = ['bs']; }
+    else if (t < 20) { s = t < 18.3 ? 'КООТ' : 'КОТ'; caret = 2; mark = t < 18.3 && t > 17.3 ? 2 : -1; tag = 'Delete'; focus = ['del']; }
+    else { s = t < 21.8 ? 'Приветдруг!' : 'Привет друг!'; caret = t < 21.8 ? 6 : 7; mark = t >= 21.8 && t < 23 ? 6 : -1; tag = t < 23.5 ? 'Пробел' : ''; focus = t < 23.5 ? ['space'] : null; }
+    htm(this.scr, this.text(s, caret, mark));
+    show(this.scr, pr(t, .2, .7)); show(this.tag, tag ? 1 : 0); if (tag) txt(this.tag, tag);
+    const blueOn = t >= 1.2 && t < 5.6, orOn = t >= 4.6;
+    for (const k of this.keys) {
+      const d = clamp((kbIn * 1.6 - k.ord) * 3);
+      let pressed = false;
+      for (const [pt, id] of this.press) if (k.id === id && t >= pt && t < pt + .35) pressed = true;
+      if (k.id === 'shl' && t >= 11.2 && t < 12.2) pressed = true;
+      for (const [pt, id] of this.typing) if (k.id === 'k' + id || k.id === 'd' + id) if (t >= pt && t < pt + .18) pressed = true;
+      const isFocus = focus && focus.includes(k.id) && !(t > 23.5);
+      const blue = k.type === 'a' && (blueOn && t >= 1.2 + k.ord * .8 || (focus && focus.includes(k.id)));
+      const orange = k.type === 'c' && orOn && (t < 6.5 || isFocus || t >= 23.5);
+      cls(k.el, 'blue', blue && !isFocus); cls(k.el, 'orange', orange || (isFocus && k.type !== 'c'));
+      cls(k.el, 'big', !!isFocus); cls(k.el, 'press', pressed);
+      let sc = isFocus ? 1.22 : 1; if (t >= 23.5 && k.type === 'c') sc = 1 + .06 * Math.sin((t - 23.5) * 9);
+      xf(k.el, `translateY(${(1 - easeOut(d)) * 40 + (pressed ? 4 : 0)}px) scale(${sc * (pressed ? .95 : 1)})`); css(k.el, 'opacity', String(d));
+    }
+  },
+});
+
+/* ================= СЦЕНА 3. БЛОКНОТ ================= */
+addScene({
+  title: 'Текстовый редактор', dur: 15, color: '#59C059',
+  caps: [[.4, 8.5, 'В текстовом редакторе можно записывать алгоритмы'], [8.5, 10.1, 'Выделяем текст мышью'], [10.1, 11.8, 'Ctrl + C — копировать'], [11.8, 15, 'Ctrl + V — вставить']],
+  say: [[.5, 'В Блокноте можно записать алгоритм нашего мультфильма!'], [8.6, 'Выделяем заголовок мышкой…'], [10.1, 'Контрол плюс Си — копируем!'], [12.2, 'Контрол плюс Ви — и текст вставлен!']],
+  build(root) {
+    el('div', 'bgsoft', root);
+    this.full = 'Алгоритм создания мультфильма\n\n1. Выбрать фон.\n2. Добавить персонажей.\n3. Собрать программу.\n4. Добавить звук.\n5. Запустить мультфильм.';
+    const np = this.np = el('div', 'np', root); place(np, 110, 112, 1230, 800);
+    el('div', 'np-title', np, `<div class="np-tab"><svg width="22" height="22" viewBox="0 0 20 20"><rect x="3" y="2" width="14" height="16" rx="2" fill="#fff" stroke="#3B82C4" stroke-width="1.6"/><path d="M6 7h8M6 10h8M6 13h5" stroke="#3B82C4" stroke-width="1.4"/><rect x="3" y="2" width="14" height="3" fill="#3B82C4"/></svg><span class="nt">Без имени</span><span style="margin-left:auto;font-size:16px;color:#555">✕</span></div><div class="np-plus">+</div>`);
+    el('div', 'np-win', np, '<div>—</div><div>☐</div><div>✕</div>');
+    el('div', 'np-menu', np, '<span>Файл</span><span>Изменить</span><span>Просмотр</span><span style="margin-left:auto;margin-right:14px">⚙</span>');
+    this.ta = el('div', 'np-text', np); this.st = el('div', 'np-status', np, '');
+    this.tab = np.querySelector('.nt');
+    const hk = this.hk = el('div', 'hk', root); place(hk, 1390, 250, 440, 420);
+    hk.innerHTML = `<div style="font-size:30px;font-weight:900;color:#2E3152;margin-bottom:10px">⌨ Горячие клавиши</div>
+<div class="hk-row"><span class="kc" id="hkC1">Ctrl</span>+<span class="kc" id="hkC">C</span></div><div class="hk-row"><span class="lbl">копировать</span></div>
+<div class="hk-row"><span class="kc" id="hkV1">Ctrl</span>+<span class="kc" id="hkV">V</span></div><div class="hk-row"><span class="lbl">вставить</span></div>`;
+    const font = '30px Consolas,"Courier New",monospace';
+    this.cw = measure('М', font); const tx = 110 + 20, ty = 112 + 96 + 16;
+    const pos = (line, col) => ({ x: tx + col * this.cw, y: ty + line * 44 + 22 });
+    this.pos = pos;
+    // набор
+    this.t0 = .9; this.t1 = 8.3; this.cps = this.full.length / (this.t1 - this.t0);
+    for (let i = 0; i < this.full.length; i++) if (this.full[i] !== '\n' && i % 2 === 0) this.cues.push([this.t0 + i / this.cps, SFX.key]);
+    const c = CK();
+    c.at(.8, { x: 1500, y: 860 }).at(8.4, pos(0, 0)).type(8.2, 'beam').click(8.6).at(8.7, pos(0, 0)).at(9.7, pos(0, 29), 'lin')
+      .at(10.2, pos(0, 29)).at(11.1, pos(6, 24)).click(11.3).at(13.6, pos(6, 24)).at(14.8, { x: 1200, y: 760 });
+    c.done(this);
+    this.cues.push([10.4, SFX.key], [10.6, SFX.key], [11.6, SFX.key], [11.8, SFX.key], [12.4, SFX.key], [12.6, SFX.key], [12.7, SFX.pop]);
+  },
+  update(t) {
+    const full = this.full; let s, caret, a = -1, b = -1;
+    const n = Math.floor(clamp((t - this.t0) / (this.t1 - this.t0)) * full.length);
+    s = full.slice(0, n); caret = n;
+    if (t >= 8.6) { // выделение
+      const k = t < 9.7 ? clamp((curState(this, t).x - this.pos(0, 0).x) / this.cw + .5, 0, 29) : 29;
+      a = 0; b = Math.round(k); caret = b;
+      if (t >= 11.3) { a = b = -1; caret = full.length; }
+    }
+    if (t >= 11.6) { s = full + '\n'; caret = s.length; }
+    if (t >= 11.8) { s = full + '\n\n'; caret = s.length; }
+    if (t >= 12.6) { s = full + '\n\nАлгоритм создания мультфильма'; caret = s.length; }
+    let h = '';
+    for (let i = 0; i <= s.length; i++) {
+      if (i === caret) h += '<span class="caret"></span>';
+      if (i < s.length) { const ch = s[i] === '\n' ? '\n' : esc(s[i]); const sel = a >= 0 && i >= a && i < b; const nw = t >= 12.6 && i >= full.length + 2 && t < 13.8; h += sel ? `<span class="sel">${ch}</span>` : nw ? `<span style="background:#C8F7C5">${ch}</span>` : ch; }
+    }
+    htm(this.ta, h);
+    const lines = s.slice(0, caret).split('\n');
+    htm(this.st, `<span>Стр ${lines.length}, стлб ${lines[lines.length - 1].length + 1}</span><span>${s.length} симв.</span><span style="margin-left:auto">100%</span><span>Windows (CRLF)</span><span>UTF-8</span>`);
+    txt(this.tab, s.length ? '*Без имени' : 'Без имени');
+    const k = easeOut(pr(t, 0, .7)); show(this.np, k); xf(this.np, `scale(${.85 + .15 * k})`);
+    show(this.hk, pr(t, 9.6, 10)); xf(this.hk, `translateX(${(1 - pe(t, 9.6, 10.1)) * 80}px)`);
+    const on = (id, a, z) => cls(document.getElementById(id), 'on', t >= a && t < z);
+    on('hkC1', 10.2, 11); on('hkC', 10.4, 10.9); on('hkV1', 12.2, 13); on('hkV', 12.4, 12.9);
+  },
+  cam: [[0, 1, 960, 540], [8.2, 1, 960, 540], [8.8, 1.15, 640, 400], [10.1, 1.15, 640, 400], [10.8, 1, 960, 540]]
+});
+
+
+document.head.appendChild(el('style', null, null, `.bubble.flip{transform-origin:100% 100%}.bubble.flip:after{left:auto;right:22px;clip-path:polygon(0 0,100% 0,100% 100%)}.bubble.flip:before{left:auto;right:19px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.info{position:absolute;background:#fff;border:4px solid #9966FF;border-radius:22px;padding:18px 26px;font-size:28px;font-weight:800;color:#2E3152;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.info .bar{height:16px;border-radius:8px;background:#EDE4FF;margin-top:12px;overflow:hidden}.info .bar i{display:block;height:100%;background:#9966FF;border-radius:8px}
+.plabel{position:absolute;white-space:nowrap;padding:6px 18px;border-radius:18px;background:#fff;border:3px solid #855CD6;font-size:20px;font-weight:800;color:#855CD6}
+.cards-bg{position:absolute;border:3px dashed #C9B6F5;border-radius:18px;background:rgba(255,255,255,.7)}`));
+
+function scrollKeys(r, keys) { return keys.map(([t, n]) => [t, r.sec[n]]); }
+function scrollAt(keys, lt) { let v = keys[0][1], from = v; for (let i = 0; i < keys.length; i++) if (lt >= keys[i][0]) { from = i ? keys[i - 1][1] : keys[0][1]; v = keys[i][1]; var tt = keys[i][0]; } return tt == null ? v : lerp(from, v, pe(lt, tt, tt + .35)); }
+
+/* ================= СЦЕНА 4. ОБЩЕНИЕ ПЕРСОНАЖЕЙ ================= */
+const PAL_BASE = () => [
+  { name: 'Движение', cat: 'motion', blocks: [{ key: 'm1', parts: ['идти', { n: '10' }, 'шагов'] }, { key: 'm2', parts: ['повернуть ↻ на', { n: '15' }, 'градусов'] }] },
+  { name: 'Внешний вид', cat: 'looks', blocks: [{ key: 'say2', parts: ['говорить', { t: 'Привет!' }, { n: '2' }, 'секунд'] }, { key: 'say', parts: ['говорить', { t: 'Привет!' }] }, { key: 'think2', parts: ['думать', { t: 'Хм...' }, { n: '2' }, 'секунд'] }, { key: 'think', parts: ['думать', { t: 'Хм...' }] }, { key: 'l5', parts: ['сменить костюм на', { d: 'костюм2' }] }, { key: 'l6', parts: ['следующий костюм'] }] },
+  { name: 'Звук', cat: 'sound', blocks: [{ key: 'play', parts: ['играть звук', { d: 'Мяу' }, 'до конца'] }, { key: 'start', parts: ['включить звук', { d: 'Мяу' }] }, { key: 's3', parts: ['остановить все звуки'] }, { key: 's4', parts: ['изменить эффект', { d: 'высота' }, 'на', { n: '10' }] }, { key: 's5', parts: ['установить громкость', { n: '100' }, '%'] }] },
+  { name: 'События', cat: 'events', blocks: [{ key: 'hat', hat: 1, parts: ['когда', { flag: 1 }, 'нажат'] }, { key: 'e2', hat: 1, parts: ['когда клавиша', { d: 'пробел' }, 'нажата'] }, { key: 'e3', parts: ['передать', { d: 'сообщение1' }] }] },
+  { name: 'Управление', cat: 'control', blocks: [{ key: 'wait', parts: ['ждать', { n: '1' }, 'секунд'] }, { key: 'c2', parts: ['создать клон', { d: 'себя' }] }] }
+];
+addScene({
+  title: 'Общение персонажей', dur: 25, color: '#9966FF',
+  caps: [[.6, 3.7, 'Категория «Внешний вид» — фиолетовые блоки'], [3.8, 8.3, '«говорить» — над персонажем облачко с речью'], [8.3, 12, '«думать» — облачко мыслей'], [12, 19.3, 'Собираем программы для кота и Gobo'], [19.4, 25, 'Команды внешнего вида помогают организовать общение персонажей']],
+  say: [[.2, 'А теперь самое интересное — оживим наших персонажей!'], [4.0, 'Говорить две секунды — и облачко исчезнет.'], [6.5, 'А без времени — облачко остаётся!'], [8.5, 'Думать — это облачко мыслей.'],
+  [12.0, 'Соберём программу для кота…'], [14.8, '…а Гобо сначала подождёт две секунды.'], [19.0, 'Нажимаем зелёный флажок!'], [21.7, 'Вот это да! Наши герои уже умеют разговаривать!']],
+  build(root) {
+    el('div', 'bgsoft', root);
+    const r = this.r = scratchUI(root, {
+      sprites: [{ name: 'Кот', svg: catSVG(60) }, { name: 'Gobo', svg: goboSVG(60) }], palette: PAL_BASE(),
+      stageHTML: `<div class="abs" style="left:40px;top:150px">${catSVG(130)}</div><div class="abs" style="left:320px;top:170px">${goboSVG(112)}</div>`
+    });
+    [this.catS, this.goboS] = r.stage.children;
+    this.bCat = bubble(r.stage, 'Привет!'); this.tCat = bubble(r.stage, 'Хм...', true); this.bGobo = bubble(r.stage, 'Давай дружить!'); this.bGobo.classList.add('flip');
+    this.catK = [[0, 'Движение'], [2.0, 'Внешний вид'], [12.0, 'События'], [13.4, 'Внешний вид'], [15.1, 'События'], [16.3, 'Управление'], [17.6, 'Внешний вид']];
+    this.sk = scrollKeys(r, this.catK);
+    const base = {}; for (const k in r.pb) base[k] = r.pbPos(k);
+    const bp = (k, cat) => ({ x: base[k].x, y: base[k].y - r.sec[cat] });
+    const code = P(r.code, 0, 0); this.code = code;
+    const L = el('div', 'abs', root); L.style.cssText += 'left:0;top:0;z-index:5';
+    this.cardBg = el('div', 'cards-bg', L); place(this.cardBg, code.x + 380, code.y + 30, 370, 190);
+    this.lab1 = el('div', 'plabel', L, '🐱 Программа кота'); this.lab2 = el('div', 'plabel', L, '👾 Программа Gobo');
+    this.info = el('div', 'info', root); place(this.info, code.x + 120, code.y + 250, 540);
+    const G = { x: code.x + 40, y: code.y + 70 }, C1 = { x: code.x + 400, y: code.y + 70 };
+    this.G = G; this.C1 = C1;
+    const mk = (cat, parts, hat) => makeBlock(cat, parts, { hat, parent: L });
+    const B = this.B = {
+      cHat: mk('events', ['когда', { flag: 1 }, 'нажат'], 1), cSay: mk('looks', ['говорить', { t: 'Привет!' }, { n: '2' }, 'секунд']),
+      gHat: mk('events', ['когда', { flag: 1 }, 'нажат'], 1), gW1: mk('control', ['ждать', { n: '1' }, 'секунд']), gW2: mk('control', ['ждать', { n: '2' }, 'секунд']),
+      gS1: mk('looks', ['говорить', { t: 'Привет!' }, { n: '2' }, 'секунд']), gS2: mk('looks', ['говорить', { t: 'Давай дружить!' }, { n: '2' }, 'секунд'])
+    };
+    const ghost = parts => { const g = makeBlock(parts[0], parts[1], { parent: L }); g.el.classList.add('ghost'); return g; };
+    const offH = { x: 34, y: 40 }, offS = { x: 34, y: 24 };
+    this.drags = [
+      { b: B.cHat, k: 'hat', sec: 'События', t0: 12.35, t1: 13.0, drop: G, off: offH },
+      { b: B.cSay, k: 'say2', sec: 'Внешний вид', t0: 13.65, t1: 14.3, drop: { x: G.x, y: G.y + 64 }, off: offS, ghost: ghost(['looks', ['говорить', { t: 'Привет!' }, { n: '2' }, 'секунд']]) },
+      { b: B.gHat, k: 'hat', sec: 'События', t0: 15.4, t1: 16.0, drop: G, off: offH },
+      { b: B.gW1, k: 'wait', sec: 'Управление', t0: 16.6, t1: 17.2, drop: { x: G.x, y: G.y + 64 }, off: offS, ghost: ghost(['control', ['ждать', { n: '1' }, 'секунд']]) },
+      { b: B.gS1, k: 'say2', sec: 'Внешний вид', t0: 17.9, t1: 18.5, drop: { x: G.x, y: G.y + 112 }, off: offS, ghost: ghost(['looks', ['говорить', { t: 'Привет!' }, { n: '2' }, 'секунд']]) }
+    ];
+    const c = CK(), cp = n => P(r.cats[n]);
+    const pc = (k, cat) => { const p = bp(k, cat); return { x: p.x + 44, y: p.y + 24 }; };
+    c.at(.4, { x: code.x + 380, y: code.y + 360 }).at(1.7, cp('Внешний вид')).click(2.0)
+      .at(3.6, pc('say2', 'Внешний вид')).click(4.0).at(6.0, pc('say', 'Внешний вид')).click(6.4)
+      .at(8.0, pc('think2', 'Внешний вид')).click(8.4).at(10.4, pc('think', 'Внешний вид')).click(10.8)
+      .at(11.7, cp('События')).click(12.0);
+    for (const d of this.drags) {
+      const g = bp(d.k, d.sec), gp = { x: g.x + d.off.x, y: g.y + d.off.y };
+      c.at(d.t0 - .05, gp).at(d.t1, { x: d.drop.x + d.off.x, y: d.drop.y + d.off.y }).type(d.t0 - .25, 'hand').type(d.t0, 'grab').type(d.t1 + .05, 'arrow');
+      if (d.ghost) setPos(d.ghost, d.drop.x, d.drop.y);
+      this.cues.push([d.t1, d.ghost ? SFX.snap : SFX.click]);
+    }
+    c.at(13.3, cp('Внешний вид')).click(13.4).at(14.6, P(r.tiles[1])).click(14.7).at(15.0, cp('События')).click(15.1)
+      .at(16.2, cp('Управление')).click(16.3).at(17.5, cp('Внешний вид')).click(17.6)
+      .at(19.3, P(r.flag)).click(19.5).at(21, P(r.flag, .5, 1.6));
+    c.done(this);
+    this.cues.push([17.35, SFX.key], [18.65, SFX.key], [18.8, SFX.pop]);
+  },
+  update(t) {
+    const r = this.r, B = this.B;
+    r.setTab('code'); r.selCat(step(t, this.catK, 'Движение')); r.scroll(scrollAt(this.sk, t)); r.selTile(t >= 14.7 ? 1 : 0);
+    cls(r.flag, 'on', t >= 19.5 && t < 23.5);
+    const run = (k, a, z) => cls(r.pb[k].b.el, 'run', t >= a && t < z);
+    run('say2', 4.0, 6.0); run('say', 6.4, 6.8); run('think2', 8.4, 10.4); run('think', 10.8, 11.2);
+    // облачка на сцене
+    showBubble(this.bCat, t, 4.0, 6.0, 150, 100); if (t >= 6.4 && t < 8.4) showBubble(this.bCat, t, 6.4, 8.4, 150, 100);
+    if (t >= 19.5) showBubble(this.bCat, t, 19.5, 21.5, 150, 100);
+    showBubble(this.tCat, t, inR(t, 10.8, 12.4) ? 10.8 : 8.4, inR(t, 10.8, 12.4) ? 12.4 : 10.4, 150, 96);
+    showBubble(this.bGobo, t, 21.5, 23.5, 140, 112);
+    const talk = (inR(t, 4, 6) || inR(t, 6.4, 8.4) || inR(t, 19.5, 21.5)) ? Math.abs(Math.sin(t * 9)) * 6 : 0;
+    xf(this.catS, `translateY(${-talk}px)`); xf(this.goboS, `translateY(${inR(t, 21.5, 23.5) ? -Math.abs(Math.sin(t * 9)) * 6 : 0}px)`);
+    // пояснение «со временем / без времени»
+    let info = '', bar = -1;
+    if (inR(t, 4, 6.2)) { info = '⏱ «говорить … 2 секунд»: облачко исчезнет через 2 секунды'; bar = 1 - pr(t, 4, 6); }
+    else if (inR(t, 6.4, 8.3)) info = '♾ «говорить …» без времени: облачко остаётся';
+    else if (inR(t, 8.4, 10.6)) { info = '⏱ «думать … 2 секунд»: облачко мыслей исчезнет через 2 секунды'; bar = 1 - pr(t, 8.4, 10.4); }
+    else if (inR(t, 10.8, 11.95)) info = '♾ «думать …» без времени: облачко остаётся';
+    show(this.info, info ? 1 : 0); if (info) htm(this.info, info + (bar >= 0 ? `<div class="bar"><i style="width:${bar * 100}%"></i></div>` : ''));
+    // перетаскивание
+    for (const d of this.drags) {
+      const p = dragAt(this, t, d.t0, d.t1, d.off, d.drop);
+      const isCat = d.b === B.cHat || d.b === B.cSay;
+      let vis = !!p; if (isCat && t >= 14.7 && t < 18.8) vis = false; if (!isCat && t < 14.7) vis = false;
+      show(d.b.el, vis ? 1 : 0);
+      if (p) {
+        let q = p; if (isCat && t >= 18.8) { const k = pe(t, 18.8, 19.2); q = { x: lerp(p.x, this.C1.x, k), y: p.y }; }
+        const dragging = t < d.t1; setPos(d.b, q.x, q.y, dragging ? ' scale(1.03)' : '');
+        css(d.b.el, 'filter', dragging ? 'drop-shadow(0 8px 10px rgba(0,0,0,.25))' : 'none');
+        cls(d.b.el, 'snap', t >= d.t1 && t < d.t1 + .25 && !!d.ghost);
+      }
+      if (d.ghost) show(d.ghost.el, t > lerp(d.t0, d.t1, .45) && t < d.t1 ? .35 : 0);
+    }
+    // смена значений во входах
+    const sw = (a, b, tt) => { if (t >= tt) { show(a.el, 0); show(b.el, 1); setPos(b, this.G.x, a === B.gW1 ? this.G.y + 64 : this.G.y + 112); } else show(b.el, 0); };
+    sw(B.gW1, B.gW2, 17.35); sw(B.gS1, B.gS2, 18.65);
+    // выполнение программ
+    const runB = (b, a, z) => cls(b.el, 'run', t >= a && t < z);
+    runB(B.cHat, 19.5, 21.5); runB(B.cSay, 19.5, 21.5); runB(B.gHat, 19.5, 23.5); runB(B.gW2, 19.5, 21.5); runB(B.gS2, 21.5, 23.5);
+    const lk = pe(t, 18.8, 19.2); show(this.cardBg, lk); show(this.lab1, lk); show(this.lab2, lk);
+    place(this.lab1, this.C1.x, this.C1.y - 54); place(this.lab2, this.G.x, this.G.y - 54);
+  },
+  cam: [[0, 1, 960, 540], [12, 1, 960, 540], [12.6, 1.1, 720, 480], [18.9, 1.1, 720, 480], [19.4, 1, 960, 540]]
+});
+
+/* ================= СЦЕНА 5. ЗВУК ================= */
+function wavePath(L, Am, peaks) {
+  const n = peaks.length, Wd = 700 * L, x0 = 16; let top = '', bot = '';
+  for (let i = 0; i < n; i++) { const x = x0 + i / (n - 1) * Wd, h = Math.min(150, peaks[i] * 120 * Am); top += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + (160 - h).toFixed(1); bot = 'L' + x.toFixed(1) + ' ' + (160 + h).toFixed(1) + bot; }
+  return top + bot + 'Z';
+}
+function fakePeaks() {   // форма огибающей синтезированного «Мяу»
+  const p = []; let s = 7;
+  for (let i = 0; i < 160; i++) { const t = i / 159; s = (s * 9301 + 49297) % 233280; const e = Math.min(1, t / .06) * Math.pow(Math.min(1, (1 - t) / .35), 1.4) * (.75 + .25 * Math.sin(t * 9)); p.push(e * (.55 + .45 * (s / 233280))); }
+  return p;
+}
+addScene({
+  title: 'Работа со звуком', dur: 30, color: '#CF63CF',
+  caps: [[.4, 3.6, 'Вкладка «Звуки» — редактор звуков'], [3.7, 8.3, 'Четыре способа добавить звук'], [10.4, 12.0, '«Быстрее» — дорожка короче, звук быстрее'], [12.0, 13.6, '«Медленнее» — дорожка длиннее, звук медленнее'],
+  [13.6, 15.2, '«Громче» — волна выше, звук громче'], [15.2, 17, '«Тише» — волна ниже, звук тише'], [17, 19.2, 'Розовая категория «Звук»'],
+  [19.2, 25.6, '«играть звук … до конца» — следующая команда ждёт конца звука'], [25.6, 30, '«включить звук» — следующая команда выполняется сразу']],
+  steps: [[4.2, 5.2, 'Выбрать звук'], [5.2, 6.2, 'Записать звук'], [6.2, 7.2, 'Сюрприз'], [7.2, 8.2, 'Загрузить звук']],
+  say: [[.3, 'Открываем вкладку «Звуки»!'], [3.8, 'Звук можно выбрать из библиотеки, записать, получить сюрпризом или загрузить!'], [8.5, 'Послушайте, как изменился звук!'],
+  [17.0, 'Розовые блоки — это звук.'], [19.3, 'Слева — играем звук до конца.'], [23.3, 'А справа — следующая команда выполняется сразу!']],
+  duck: [[2.0, 3.6], [10.4, 17], [21.2, 22.9], [25.7, 27.3]],
+  build(root) {
+    el('div', 'bgsoft', root);
+    const r = this.r = scratchUI(root, { sprites: [{ name: 'Кот', svg: catSVG(60) }], palette: PAL_BASE(), stageHTML: `<div class="abs" style="left:170px;top:110px">${catSVG(140)}</div>` });
+    this.catS = r.stage.children[0];
+    this.sb = bubble(r.stage, 'Мяу!'); this.peaks = fakePeaks();
+    // редактор звуков
+    const ed = r.editor; const list = el('div', 'ed-list', ed);
+    el('div', 'ed-tile on', list, `<b>1</b><div class="th"><svg width="56" height="40" viewBox="0 0 740 320"><path d="${wavePath(1, 1, this.peaks)}" fill="#CF63CF"/></svg></div><span>Мяу</span><small>0.85</small>`);
+    const add = this.add = el('div', 'sw-add', list, ICO.addSound); add.style.left = '38px'; add.style.bottom = '20px';
+    const items = [['Выбрать звук', '<svg width="28" height="28" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" stroke="#fff" stroke-width="2.6" fill="none"/><path d="M15 15l5 5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>'],
+    ['Записать звук', '<svg width="26" height="26" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="#fff" stroke-width="2.2" fill="none"/></svg>'],
+    ['Сюрприз', '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z" fill="#fff"/></svg>'],
+    ['Загрузить звук', '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>']];
+    this.items = items.map(([n, ic], i) => { const b = el('div', 'sw-add', list, ic); b.style.cssText += `left:42px;bottom:${20 + 4}px;width:48px;height:48px;z-index:${4 - i}`; const tp = el('div', 'tip', list, n); tp.style.left = '104px'; return { b, tp, y: i }; });
+    const m = el('div', 'ed-main', ed);
+    const r1 = el('div', 'ed-row', m); place(r1, 18, 14);
+    r1.innerHTML = `<span>Звук</span><span class="sw-inp" style="height:38px;min-width:150px;font-size:16px">Мяу</span><span class="ed-btn" style="border-radius:50%;width:38px;padding:0">↶</span><span class="ed-btn" style="border-radius:50%;width:38px;padding:0">↷</span><span class="ed-btn">Копировать</span><span class="ed-btn">Вставить</span><span class="ed-btn">Копировать как новый</span><span class="ed-btn">🗑 Удалить</span>`;
+    const wp = this.wp = el('div', 'abs', m); place(wp, 18, 70, 1000, 360); wp.style.cssText += 'border:1px solid #D9D9D9;border-radius:10px;background:#fff;overflow:hidden';
+    wp.innerHTML = `<svg width="1000" height="360" viewBox="0 -20 1000 360"><line x1="0" y1="160" x2="1000" y2="160" stroke="#E6CDEE" stroke-width="2"/><path class="wv" fill="#CF63CF" stroke="#BD42BD" stroke-width="2"/><line class="ph" x1="16" y1="0" x2="16" y2="320" stroke="#4C97FF" stroke-width="4"/></svg>`;
+    this.wv = wp.querySelector('.wv'); this.ph = wp.querySelector('.ph');
+    this.playB = el('div', 'abs', m, '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#4C97FF"/><path d="M25 19l20 13-20 13z" fill="#fff"/></svg>'); place(this.playB, 18, 462);
+    const fx = ['Быстрее', 'Медленнее', 'Эхо', 'Робот', 'Громче', 'Тише', 'Наоборот'];
+    const fic = ['<path d="M4 6l7 6-7 6M12 6l7 6-7 6" stroke="#CF63CF" stroke-width="2.4" fill="none"/>', '<path d="M5 6v12M10 6l9 6-9 6z" stroke="#CF63CF" stroke-width="2.2" fill="none"/>', '<path d="M4 12h3M9 8v8M13 5v14M17 9v6M20 11v2" stroke="#CF63CF" stroke-width="2.2" fill="none"/>', '<rect x="5" y="6" width="14" height="12" rx="3" stroke="#CF63CF" stroke-width="2.2" fill="none"/><path d="M9 11h0M15 11h0" stroke="#CF63CF" stroke-width="3" stroke-linecap="round"/>', '<path d="M3 9h4l5-4v14l-5-4H3zM15 8c2 2 2 6 0 8M18 5c4 4 4 10 0 14" stroke="#CF63CF" stroke-width="2" fill="none"/>', '<path d="M3 9h4l5-4v14l-5-4H3zM15 10c1 1 1 3 0 4" stroke="#CF63CF" stroke-width="2" fill="none"/>', '<path d="M19 12H6M10 7l-5 5 5 5" stroke="#CF63CF" stroke-width="2.4" fill="none"/>'];
+    this.fx = fx.map((n, i) => { const f = el('div', 'fx', m, `<div class="ic"><svg width="30" height="30" viewBox="0 0 24 24">${fic[i]}</svg></div><span>${n}</span>`); place(f, 120 + i * 104, 456); return f; });
+    // разделённый экран
+    const sp = this.split = el('div', 'split', root);
+    this.halves = [0, 1].map(i => {
+      const h = el('div', 'half', sp), H = {};
+      el('h3', null, h, i ? '⚡ включить звук — НЕ ждёт' : '⏳ играть звук … до конца — ЖДЁТ');
+      const parts = i ? ['включить звук', { d: 'Мяу' }] : ['играть звук', { d: 'Мяу' }, 'до конца'];
+      H.b = [makeBlock('events', ['когда', { flag: 1 }, 'нажат'], { hat: 1, s: 1.3, parent: h }), makeBlock('sound', parts, { s: 1.3, parent: h }), makeBlock('looks', ['говорить', { t: 'Привет!' }], { s: 1.3, parent: h })];
+      let y = 130; H.b.forEach(b => { setPos(b, 60, y); b.y0 = y; y += b.h; });
+      H.ptr = el('div', 'ptr', h);
+      H.st = el('div', 'abs', h); place(H.st, 500, 120, 360, 270); H.st.style.cssText += 'border:2px solid #D9D9D9;border-radius:10px;overflow:hidden;background:#fff';
+      H.st.innerHTML = `<div class="abs" style="left:120px;top:90px">${catSVG(130)}</div>`;
+      H.flag = el('div', 'abs', h, `<svg width="46" height="46" viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#E6F0FF"/>${FLAG(3, 2, 1.05)}</svg>`); place(H.flag, 814, 72 + 6);
+      H.bub = el('div', 'bubble', H.st, 'Привет!'); show(H.bub, 0);
+      el('div', 'abs', h, '🔊 звук «Мяу»').style.cssText += 'left:60px;top:430px;font-size:24px;font-weight:800;color:#BD42BD';
+      H.meter = el('div', 'meter', h, '<i></i>'); place(H.meter, 60, 470, 780); H.fill = H.meter.firstChild;
+      H.eq = el('div', 'abs', h); place(H.eq, 60, 510, 400, 80); H.eq.innerHTML = Array.from({ length: 16 }, () => '<i style="display:inline-block;width:18px;margin-right:6px;background:#CF63CF;border-radius:4px;vertical-align:bottom"></i>').join('');
+      H.stat = el('div', 'stat', h); place(H.stat, 60, 620);
+      H.tl = el('div', 'abs', h); place(H.tl, 60, 700, 780, 80); H.tl.style.cssText += 'font-size:22px;color:#575E75;font-weight:700';
+      return H;
+    });
+    // курсор
+    const c = CK(), fxp = i => P(this.fx[i], .5, .3);
+    const pCode = P(r.code), pSndCat = P(r.cats['Звук']), sS = r.sec['Звук'];
+    const pb1 = r.pbPos('play'), pb2 = r.pbPos('start');
+    r.setTab('snd'); const pAdd = P(add), pPlay = P(this.playB), pFx = [0, 1, 4, 5].map(fxp); r.setTab('code');
+    c.at(.4, pCode).at(1.0, P(r.tabs.snd)).click(1.2).at(2.0, pPlay).click(2.2)
+      .at(3.5, pAdd).type(3.5, 'hand');
+    this.hl = [4.2, 5.2, 6.2, 7.2];
+    this.hl.forEach((t, i) => c.at(t, { x: pAdd.x, y: pAdd.y - i * 68 }));
+    c.at(8.4, { x: pAdd.x + 300, y: pAdd.y - 120 }).type(8.3, 'arrow')
+      .at(10.4, pFx[0]).click(10.6).at(12.0, pFx[1]).click(12.2).at(13.6, pFx[2]).click(13.8).at(15.2, pFx[3]).click(15.4)
+      .at(17.0, P(r.tabs.code)).click(17.2).at(17.6, pSndCat).click(17.8).at(18.4, { x: pb1.x + 60, y: pb1.y - sS + 24 }).at(18.9, { x: pb2.x + 60, y: pb2.y - sS + 24 });
+    // позиции кнопок флажка в половинах: считаем после раскладки
+    const fl0 = P(this.halves[0].flag), fl1 = P(this.halves[1].flag);
+    c.at(20.9, fl0).click(21.4).at(24.4, fl0).at(25.5, fl1).click(25.9).at(27.5, { x: fl1.x - 200, y: fl1.y + 300 });
+    c.done(this);
+    this.cues.push([2.2, () => playMeow(1, 1)], [10.6, () => playMeow(1.5, 1)], [12.2, () => playMeow(.68, 1)], [13.8, () => playMeow(1, 1.7)], [15.4, () => playMeow(1, .3)],
+      [21.4, () => playMeow(1, 1)], [25.9, () => playMeow(1, 1)], [22.55, SFX.pop], [25.95, SFX.pop], [3.6, SFX.swish]);
+    this.hl.forEach(t => this.cues.push([t, SFX.pop]));
+  },
+  update(t) {
+    const r = this.r;
+    r.setTab(t >= 1.2 && t < 17.2 ? 'snd' : 'code');
+    const catK = [[0, 'Движение'], [17.8, 'Звук']]; r.selCat(step(t, catK, 'Движение')); r.scroll(scrollAt(scrollKeys(r, catK), t));
+    // дорожка
+    const L = kf(t, [[10.6, 1], [11.0, .65], [12.2, .65], [12.6, 1.35]]), Am = kf(t, [[13.8, 1], [14.2, 1.5], [15.4, 1.5], [15.8, .5]]);
+    const draw = pr(t, 1.4, 2.0);
+    this.wv.setAttribute('d', wavePath(L * Math.max(.02, draw), Am, this.peaks));
+    let ph = -1; for (const [a, d, l] of [[2.2, 1.15, 1], [10.6, .77, .65], [12.2, 1.69, 1.35], [13.8, 1.15, 1.35], [15.4, 1.15, 1.35]]) if (t >= a && t < a + d) ph = 16 + 700 * l * (t - a) / d;
+    this.ph.setAttribute('opacity', ph >= 0 ? 1 : 0); this.ph.setAttribute('x1', ph); this.ph.setAttribute('x2', ph);
+    this.fx.forEach((f, i) => cls(f, 'on', [[0, 10.6], [1, 12.2], [4, 13.8], [5, 15.4]].some(([j, a]) => j === i && t >= a && t < a + .6)));
+    // меню добавления звука
+    const open = pe(t, 3.6, 3.95) * (1 - pe(t, 8.2, 8.5));
+    this.items.forEach((o, i) => {
+      xf(o.b, `translateY(${-i * 68 * open}px)`); show(o.b, i === 0 ? (t >= 3.6 && t < 8.4 ? 1 : 0) : open);
+      const hl = t >= this.hl[i] && t < this.hl[i] + 1;
+      css(o.b, 'boxShadow', hl ? '0 0 0 8px rgba(255,191,0,.8)' : '0 0 0 4px rgba(133,92,214,.25)');
+      show(o.tp, hl ? 1 : 0); css(o.tp, 'bottom', (32 + i * 68) + 'px');
+    });
+    // подсветка блоков звука
+    const pulse = t >= 18.2 && t < 19.3 ? 1 + .05 * Math.sin((t - 18.2) * 12) : 1;
+    ['play', 'start'].forEach(k => { const b = r.pb[k]; setPos(b.b, b.x, b.y, ` scale(${pulse})`); cls(b.b.el, 'run', t >= 18.2 && t < 19.3); });
+    showBubble(this.sb, t, 2.2, 3.4, 300, 70);
+    // разделённый экран
+    const sk = pe(t, 19.2, 19.7); show(this.split, sk); show(r.win, 1 - sk); xf(this.split, `scale(${.94 + .06 * sk})`);
+    [[21.4, 0], [25.9, 1]].forEach(([s0, i]) => {
+      const H = this.halves[i], snd = 1.15, lt = t - s0;
+      const sayAt = i ? .1 : snd;                      // когда начнёт выполняться «говорить»
+      const playing = lt >= 0 && lt < snd;
+      H.fill.style.width = (clamp(lt / snd) * 100) + '%';
+      H.eq.querySelectorAll('i').forEach((q, j) => q.style.height = (playing ? 10 + Math.abs(Math.sin(t * 13 + j * 1.7)) * 60 : 6) + 'px');
+      let cur = -1; if (lt >= 0) cur = lt < sayAt ? 1 : (lt < sayAt + .6 ? 2 : -1);
+      H.b.forEach((b, j) => cls(b.el, 'run', lt >= 0 && lt < 3.5 && (j === 0 || j === cur || (j === 1 && playing))));
+      const pb = cur >= 0 ? H.b[cur] : null; show(H.ptr, pb ? 1 : 0); if (pb) place(H.ptr, 22, pb.y0 + (cur === 0 ? 40 : 14) * 1.3);
+      cls(H.flag, 'x', false); css(H.flag, 'filter', lt >= 0 && lt < .3 ? 'brightness(1.2) drop-shadow(0 0 6px #FFBF00)' : 'none');
+      showBubble(H.bub, t, s0 + sayAt, s0 + 3.6, 200, 40);
+      let st = '', col = '#575E75';
+      if (lt >= 0 && lt < snd && !i) { st = '⏳ ждём, пока звук закончится…'; col = '#FF8C1A'; }
+      else if (lt >= snd && !i) { st = '✔ звук закончился — теперь «говорить»'; col = '#59C059'; }
+      else if (lt >= 0 && i) { st = '⚡ «говорить» — сразу, звук ещё играет!'; col = '#4C97FF'; }
+      show(H.stat, st ? 1 : 0); if (st) { txt(H.stat, st); css(H.stat, 'background', col); }
+      htm(H.tl, lt >= 0 ? (i ? '🔊 звук ▬▬▬▬▬▬<br>💬 говорить ▬▬▬▬▬▬ — одновременно' : '🔊 звук ▬▬▬▬▬▬<br>' + '&nbsp;'.repeat(28) + '💬 говорить ▬▬▬ — по очереди') : '');
+    });
+    const bob = inR(t, 2.2, 3.4) ? Math.abs(Math.sin(t * 10)) * 6 : 0; xf(this.catS, `translateY(${-bob}px)`);
+  },
+  cam: [[0, 1, 960, 540], [1.4, 1, 960, 540], [2.0, 1.12, 700, 540], [16.6, 1.12, 700, 540], [17.2, 1, 960, 540]]
+});
+
+
+/* ================= СЦЕНА 6. ГРАФИЧЕСКИЙ РЕДАКТОР ================= */
+document.head.appendChild(el('style', null, null, `.cpop{position:absolute;width:330px;background:#fff;border:1px solid #D9D9D9;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.2);padding:14px 18px;font-size:15px;z-index:6}
+.cpop .sl{position:relative;height:26px;border-radius:13px;margin:6px 0 12px}.cpop .kn{position:absolute;top:-3px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:#fff;border:2px solid #9AA1B7;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.sw-swatch{width:44px;height:30px;border:1px solid #C5CAD8;border-radius:6px;display:inline-block}
+.keycap{position:absolute;padding:14px 26px;border-radius:14px;background:linear-gradient(#FFD9A0,#FFAB40);box-shadow:0 6px 0 #D9822B;font-size:34px;font-weight:900;color:#2E3152;z-index:7}`));
+function hueCol(h, s = 100, v = 100) { return `hsl(${h},${s}%,${v / 2 + 25}%)`; }
+addScene({
+  title: 'Графический редактор Scratch', dur: 25, color: '#FFAB19',
+  caps: [[1.0, 12.3, 'Костюмы — внешний вид персонажей'], [12.3, 19, 'Фоны — оформление сцены'], [19, 25, 'Встроенный графический редактор позволяет создавать и изменять изображения']],
+  steps: [[2.5, 4.4, '1. Выделение'], [4.4, 7.0, '2. Цвет заливки'], [7.0, 8.7, '3. Размер'], [8.7, 10.5, '4. Новая фигура'], [10.5, 12.3, '5. Дублирование костюма'], [13.8, 15.6, 'Удаляем ёлку'], [15.6, 18.2, 'Ёлку — в центр']],
+  say: [[.3, 'Заглянем в графический редактор!'], [2.6, 'Выделяем звезду…'], [4.5, 'Один щелчок — и наша звезда меняет цвет! Здорово, правда?'], [8.6, 'Добавим кружок!'], [10.6, 'И сделаем копию костюма.'],
+  [12.5, 'У сцены вместо костюмов — фоны.'], [14.2, 'Лишнюю ёлку удалим…'], [16.0, '…а вторую поставим в центр!'], [19.2, 'Встроенный редактор помогает создавать и изменять картинки!']],
+  build(root) {
+    el('div', 'bgsoft', root);
+    const stage = `<div class="abs" style="left:0;top:0">${winterSVG(480, 360)}</div><div class="abs st1" style="left:107px;top:140px">${treeSVG(82)}</div><div class="abs st2" style="left:303px;top:140px">${treeSVG(82)}</div><div class="abs" style="left:40px;top:205px">${catSVG(95)}</div><div class="abs sst" style="left:205px;top:60px">${starSVG(70)}</div>`;
+    const r = this.r = scratchUI(root, { sprites: [{ name: 'Кот', svg: catSVG(60) }, { name: 'Star', svg: starSVG(60) }], stageHTML: stage, stageThumb: winterSVG(80, 60), palette: PAL_BASE() });
+    this.stT1 = r.stage.querySelector('.st1'); this.stT2 = r.stage.querySelector('.st2'); this.stStar = r.stage.querySelector('.sst path');
+    const ed = r.editor, list = el('div', 'ed-list', ed);
+    this.t1 = el('div', 'ed-tile on', list, `<b>1</b><div class="th">${starSVG(52)}</div><span class="nm">star-a</span><small class="sz">88×88</small>`);
+    this.t2 = el('div', 'ed-tile', list, `<b>2</b><div class="th">${starSVG(52)}</div><span>star-a2</span><small>88×88</small>`);
+    this.addB = el('div', 'sw-add', list, ICO.addCost); this.addB.style.left = '38px'; this.addB.style.bottom = '20px';
+    const m = el('div', 'ed-main', ed);
+    this.row1 = el('div', 'ed-row', m); place(this.row1, 18, 14);
+    this.row1.innerHTML = `<span class="lb">Костюм</span><span class="sw-inp nm" style="height:38px;min-width:140px;font-size:16px">star-a</span><span class="ed-btn" style="width:40px;padding:0">⟲</span><span class="ed-btn" style="width:40px;padding:0">⟳</span><span class="ed-btn">Сгруппировать</span><span class="ed-btn">Разгруппировать</span><span class="ed-btn">Вперёд</span><span class="ed-btn">Назад</span><span class="ed-btn">На передний план</span><span class="ed-btn">На задний план</span>`;
+    const row2 = el('div', 'ed-row', m); place(row2, 18, 66);
+    row2.innerHTML = `<span>Заливка</span><span class="sw-swatch fsw" style="background:#FFD43B"></span><span style="margin-left:16px">Контур</span><span class="sw-swatch" style="background:#fff;box-shadow:inset 0 0 0 5px #C98A00"></span><span class="sw-inp">4</span>`;
+    this.fsw = row2.querySelector('.fsw');
+    const tools = [['Выбрать', '<path d="M6 3v16l4-4 3 6 2-1-3-6h6z" fill="#575E75"/>'], ['Изменение формы', '<path d="M5 18L12 4l7 14z" fill="none" stroke="#575E75" stroke-width="2"/><circle cx="12" cy="4" r="2.5" fill="#575E75"/>'],
+    ['Кисть', '<path d="M18 3l3 3-9 9-3-3z" fill="#575E75"/><path d="M8 13c-3 0-4 3-5 7 4-1 7-2 7-5" fill="#575E75"/>'], ['Ластик', '<path d="M3 15l9-9 7 7-6 6H7z" fill="none" stroke="#575E75" stroke-width="2"/><path d="M8 10l7 7" stroke="#575E75" stroke-width="2"/>'],
+    ['Заливка', '<path d="M5 11l7-7 7 7-7 7z" fill="none" stroke="#575E75" stroke-width="2"/><path d="M19 15c1 2 2 3 2 4a2 2 0 0 1-4 0c0-1 1-2 2-4z" fill="#575E75"/>'], ['Текст', '<path d="M5 5h14M12 5v15" stroke="#575E75" stroke-width="2.6"/>'],
+    ['Линия', '<path d="M5 19L19 5" stroke="#575E75" stroke-width="2.6" stroke-linecap="round"/>'], ['Эллипс', '<circle cx="12" cy="12" r="8" fill="none" stroke="#575E75" stroke-width="2.4"/>'], ['Прямоугольник', '<rect x="4" y="6" width="16" height="12" rx="1" fill="none" stroke="#575E75" stroke-width="2.4"/>']];
+    this.tools = tools.map(([n, ic], i) => { const tl = el('div', 'tool', m, `<svg width="30" height="30" viewBox="0 0 24 24">${ic}</svg>`); place(tl, 18 + (i % 2) * 58, 124 + Math.floor(i / 2) * 58); tl.title = n; return tl; });
+    this.tip = el('div', 'tip', m);
+    const cv = this.cv = el('div', 'abs', m); place(cv, 150, 124, 760, 470); cv.style.cssText += 'border:1px solid #D9D9D9;border-radius:6px;overflow:hidden;background:#fff';
+    this.cvS = el('div', 'abs', cv, `<svg width="760" height="470" viewBox="0 0 760 470" overflow="visible"><g class="star"><path class="sp" d="${starPts(380, 240, 92, 40)}" stroke="#C98A00" stroke-width="5" stroke-linejoin="round"/></g>
+<circle class="ci" cx="0" cy="0" r="0" fill="#FF3B3B" stroke="#C98A00" stroke-width="4"/><g class="selb" fill="#fff" stroke="#855CD6" stroke-width="2"><rect class="bx" fill="none" stroke-dasharray="0"/>${'<circle r="7"/>'.repeat(8)}<line class="rl" stroke="#855CD6"/><circle class="rh" r="9" fill="#855CD6"/></g>
+<path d="M376 235h8M380 231v8" stroke="#ccc"/></svg>`); this.cvS.style.cssText += 'left:0;top:0';
+    this.cvB = el('div', 'abs', cv, `${winterSVG(760, 470)}<div class="abs bt1" style="left:170px;top:160px">${treeSVG(130)}</div><div class="abs bt2" style="left:460px;top:160px">${treeSVG(130)}</div><div class="abs bsel" style="border:2px solid #855CD6;width:134px;height:186px"></div>`); this.cvB.style.cssText += 'left:0;top:0';
+    this.bt1 = this.cvB.querySelector('.bt1'); this.bt2 = this.cvB.querySelector('.bt2'); this.bsel = this.cvB.querySelector('.bsel');
+    const bot = el('div', 'ed-row', m); place(bot, 150, 612); bot.innerHTML = '<span class="ed-btn">Перевести в растровое</span>';
+    const zm = el('div', 'ed-row', m); place(zm, 770, 612); zm.innerHTML = '<span class="ed-btn" style="width:44px;padding:0">−</span><span class="ed-btn" style="width:44px;padding:0">=</span><span class="ed-btn" style="width:44px;padding:0">+</span>';
+    const pop = this.pop = el('div', 'cpop', m); place(pop, 60, 104);
+    pop.innerHTML = `<div>Цвет</div><div class="sl" style="background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"><div class="kn hk"></div></div><div>Насыщенность</div><div class="sl" style="background:linear-gradient(90deg,#fff,#f5c518)"><div class="kn" style="left:100%"></div></div><div>Яркость</div><div class="sl" style="background:linear-gradient(90deg,#000,#f5c518)"><div class="kn" style="left:100%"></div></div>`;
+    this.hk = pop.querySelector('.hk'); this.sl0 = pop.querySelector('.sl');
+    this.ctx = el('div', 'menu-ctx', list, '<div class="d1">дублировать</div><div>экспортировать</div><div>удалить</div>'); this.ctx.style.left = '70px'; this.ctx.style.top = '80px'; this.ctx.style.zIndex = 8;
+    this.del = el('div', 'keycap', root, 'Delete');
+    this.cat = el('div', 'abs', root, catSVG(150) + '<div class="bigbubble" style="left:150px;top:-40px;font-size:28px;white-space:nowrap">Рисуй сам!</div>'); place(this.cat, 20, 740);
+    // координаты для курсора
+    const pTile = P(r.tiles[1]), pCost = P(r.tabs.cost), pSt = P(r.stsel);
+    r.setTab('cost');
+    const cvp = P(cv, 0, 0); this.cvp = cvp; const cp = (x, y) => ({ x: cvp.x + x, y: cvp.y + y });
+    const pSel = P(this.tools[0]), pEl = P(this.tools[7]), pSw = P(this.fsw), pT1 = P(this.t1), pDup = P(this.ctx.querySelector('.d1'));
+    const sl = P(this.sl0, 0, .5);
+    r.setTab('code');
+    place(this.del, cvp.x + 560, cvp.y - 90);
+    this.bb = { x0: 380 - 87.5, y0: 240 - 92, x1: 380 + 87.5, y1: 240 + 74.4 };
+    const c = CK();
+    c.at(.5, { x: 1500, y: 700 }).at(1.0, pTile).click(1.2).at(1.7, pCost).click(1.9).at(2.4, pSel).click(2.6).at(3.0, cp(380, 240)).click(3.2)
+      .at(4.2, pSw).click(4.5).at(5.0, { x: sl.x + sl.w * .15, y: sl.y }).type(5.0, 'hand').type(5.2, 'grab').at(5.2, { x: sl.x + sl.w * .15, y: sl.y }).at(6.4, { x: sl.x + 2, y: sl.y }).type(6.5, 'arrow')
+      .at(6.8, pSw).click(6.9).at(7.2, cp(this.bb.x1, this.bb.y1)).type(7.2, 'grab').at(7.35, cp(this.bb.x1, this.bb.y1)).at(8.4, cp(380 + 87.5 * 1.3, 240 + 74.4 * 1.3 + 15)).type(8.5, 'arrow')
+      .at(8.8, pEl).click(9.0).at(9.35, cp(560, 70)).type(9.35, 'beam').at(9.45, cp(560, 70)).at(10.2, cp(630, 140)).type(10.3, 'arrow')
+      .at(10.7, pT1).click(10.9).at(11.3, pDup).click(11.5).at(12.2, pSt).click(12.5)
+      .at(13.7, cp(235, 260)).click(14.0).at(15.5, cp(525, 260)).click(15.9).type(16.0, 'grab').at(16.1, cp(525, 260)).at(17.4, cp(380, 260)).type(17.5, 'arrow').at(18.4, cp(700, 520));
+    c.done(this);
+    this.cues.push([15.0, SFX.key], [15.05, SFX.swish], [11.6, SFX.pop], [10.2, SFX.pop], [5.3, SFX.sparkle], [19, SFX.pop]);
+  },
+  update(t) {
+    const r = this.r, bg = t >= 12.5;
+    r.setTab(t >= 1.9 || bg ? 'cost' : 'code'); r.selTile(bg ? -1 : (t >= 1.2 ? 1 : 0));
+    txt(r.tabs.cost.querySelector('span'), bg ? 'Фоны' : 'Костюмы');
+    // инструменты
+    const tool = t >= 9.0 && t < 10.5 ? 7 : 0; this.tools.forEach((tl, i) => cls(tl, 'on', i === tool && t >= 2.6));
+    const tipT = t >= 2.6 && t < 3.6 ? 0 : t >= 9.0 && t < 10.0 ? 7 : -1;
+    show(this.tip, tipT >= 0 ? 1 : 0); if (tipT >= 0) { txt(this.tip, this.tools[tipT].title); place(this.tip, 18 + (tipT % 2) * 58 + 56, 124 + Math.floor(tipT / 2) * 58 + 10); }
+    // режим: костюм или фон
+    show(this.cvS, bg ? 0 : 1); show(this.cvB, bg ? 1 : 0);
+    txt(this.row1.querySelector('.lb'), bg ? 'Фон' : 'Костюм'); txt(this.row1.querySelector('.nm'), bg ? 'Зима' : 'star-a');
+    txt(this.t1.querySelector('.nm'), bg ? 'Зима' : 'star-a'); txt(this.t1.querySelector('.sz'), bg ? '480×360' : (t >= 8.4 ? '114×110' : '88×88'));
+    htm(this.t1.querySelector('.th'), bg ? winterSVG(60, 45) : this.thumb || (this.thumb = starSVG(52)));
+    // звезда: цвет и размер
+    const hue = kf(t, [[5.2, 50], [6.4, 0]]), col = `hsl(${hue},95%,${lerp(56, 55, 1)}%)`;
+    const sc = t < 7.35 ? 1 : 1 + .3 * clamp((curState(this, Math.min(t, 8.4)).x - (this.cvp.x + this.bb.x1)) / (87.5 * .3));
+    const S = this.cvS, star = S.querySelector('.star'), sp = S.querySelector('.sp');
+    sp.setAttribute('fill', col); this.fsw.style.background = col; this.stStar.setAttribute('fill', col);
+    this.t1.querySelector('.th path') && this.t1.querySelector('.th path').setAttribute('fill', col);
+    this.t2.querySelector('.th path').setAttribute('fill', col);
+    star.setAttribute('transform', `translate(${380 - 380 * sc} ${240 - 240 * sc}) scale(${sc})`);
+    const bb = this.bb, X0 = 380 + (bb.x0 - 380) * sc, Y0 = 240 + (bb.y0 - 240) * sc, X1 = 380 + (bb.x1 - 380) * sc, Y1 = 240 + (bb.y1 - 240) * sc;
+    const selOn = t >= 3.2 && t < 8.8; const sel = S.querySelector('.selb'); sel.setAttribute('opacity', selOn ? 1 : 0);
+    const bx = sel.querySelector('.bx'); bx.setAttribute('x', X0); bx.setAttribute('y', Y0); bx.setAttribute('width', X1 - X0); bx.setAttribute('height', Y1 - Y0);
+    const hs = sel.querySelectorAll('circle'), mx = (X0 + X1) / 2, my = (Y0 + Y1) / 2;
+    [[X0, Y0], [mx, Y0], [X1, Y0], [X1, my], [X1, Y1], [mx, Y1], [X0, Y1], [X0, my]].forEach(([x, y], i) => { hs[i].setAttribute('cx', x); hs[i].setAttribute('cy', y); });
+    const rl = sel.querySelector('.rl'), rh = sel.querySelector('.rh'); rl.setAttribute('x1', mx); rl.setAttribute('x2', mx); rl.setAttribute('y1', Y0); rl.setAttribute('y2', Y0 - 34); rh.setAttribute('cx', mx); rh.setAttribute('cy', Y0 - 40);
+    // кружок
+    const ci = S.querySelector('.ci');
+    if (t >= 9.45) { const p = t < 10.2 ? curState(this, t) : { x: this.cvp.x + 630, y: this.cvp.y + 140 }; const w = Math.max(0, p.x - this.cvp.x - 560), h = Math.max(0, p.y - this.cvp.y - 70); ci.setAttribute('cx', 560 + w / 2); ci.setAttribute('cy', 70 + h / 2); ci.setAttribute('r', Math.min(w, h) / 2); ci.setAttribute('fill', col); }
+    else ci.setAttribute('r', 0);
+    // палитра цвета
+    show(this.pop, t >= 4.5 && t < 6.9 ? 1 : 0); this.hk.style.left = (hue / 360 * 100 * 1.0 + (hue ? 1 : 0)) * 1 + '%';
+    // дублирование
+    show(this.ctx, t >= 10.9 && t < 11.6 ? 1 : 0); cls(this.ctx.querySelector('.d1'), 'hl', t >= 11.3);
+    show(this.t2, bg ? 0 : (t >= 11.6 ? 1 : 0)); xf(this.t2, `scale(${t >= 11.6 ? pop(t, 11.6, .4) : 0})`);
+    // фон: ёлки
+    const gone = pe(t, 15.0, 15.4); show(this.bt1, 1 - gone); xf(this.bt1, `scale(${1 - gone * .6})`);
+    const tx = t < 16.1 ? 460 : t < 17.4 ? curState(this, t).x - this.cvp.x - 65 : 315;
+    this.bt2.style.left = tx + 'px';
+    const selT = t >= 14.0 && t < 15.0 ? 1 : t >= 15.9 && t < 17.9 ? 2 : 0;
+    show(this.bsel, selT ? 1 : 0); if (selT) place(this.bsel, (selT === 1 ? 170 : tx) - 2, 158);
+    show(this.del, t >= 14.6 && t < 15.8 ? 1 : 0); xf(this.del, `translateY(${t >= 15.0 && t < 15.25 ? 6 : 0}px)`);
+    // сцена справа повторяет изменения
+    show(this.stT1, 1 - gone); this.stT2.style.left = (tx * 480 / 760 + 12) + 'px';
+    const ck = pop(t, 19.0, .6) * (1 - pe(t, 24.4, 24.9)); show(this.cat, ck > 0 ? 1 : 0); xf(this.cat, `translateY(${(1 - ck) * 300}px)`);
+  },
+  cam: [[0, 1, 960, 540], [2.0, 1, 960, 540], [2.6, 1.14, 700, 560], [12.0, 1.14, 700, 560], [12.6, 1, 960, 540], [13.4, 1, 960, 540], [13.9, 1.14, 760, 560], [18.4, 1.14, 760, 560], [19.0, 1, 960, 540]]
+});
+
+
+/* ================= СЦЕНА 7. МУЛЬТФИЛЬМ ================= */
+document.head.appendChild(el('style', null, null, `.player{position:absolute;background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(30,40,80,.25);overflow:hidden}
+.player .hd{position:absolute;left:0;right:0;top:0;height:58px;background:#E9F1FC;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:24px;font-weight:800;color:#575E75;border-bottom:1px solid #D9D9D9}
+.panel{position:absolute;background:#fff;border-radius:22px;box-shadow:0 14px 34px rgba(30,40,80,.18);overflow:hidden}
+.panel h4{font-size:30px;color:#2E3152;margin:22px 28px 6px}
+.who{position:absolute;font-size:24px;font-weight:800;color:#575E75}
+.skill{position:absolute;width:300px;height:230px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:38px;font-weight:900;box-shadow:0 10px 22px rgba(0,0,0,.15)}
+.skill .ic{font-size:84px;line-height:1}
+.banner{position:absolute;left:0;width:1920px;top:400px;text-align:center;z-index:20}
+.banner span{display:inline-block;padding:30px 70px;border-radius:70px;background:linear-gradient(90deg,#FF8C1A,#FFBF00);color:#fff;font-size:96px;font-weight:900;text-shadow:0 5px 0 rgba(0,0,0,.15);box-shadow:0 20px 50px rgba(255,140,26,.45)}
+.env{position:absolute;font-size:40px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.ring{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border:6px solid #FFBF00;border-radius:50%}`));
+addScene({
+  title: 'Создание мультфильма', dur: 20, color: '#FF6680',
+  caps: [[.3, 7.6, 'Мультфильм «Вместе нарядим ёлку!»'], [7.7, 12, 'Gobo передаёт сообщение — украшения его получают'], [12, 16.6, 'Графика · Диалог · Алгоритм · Звук']],
+  say: [[1.2, 'Привет! Давай украсим ёлку вместе!', { pitch: 1.45, rate: 1.05 }], [4.6, 'Отличная идея! Пусть наша ёлочка засияет!', { pitch: 1.25, rate: 1.05 }],
+  [7.8, 'Гобо передаёт сообщение — и…'], [12.4, 'Графика, диалоги, звуки — всё готово для настоящего мультфильма!'], [17.2, 'Наш мультфильм готов!']],
+  duck: [[9.3, 12.2]],
+  build(root) {
+    el('div', 'bgsoft', root);
+    const pl = this.pl = el('div', 'player', root); place(pl, 70, 110, 980, 800);
+    const hd = el('div', 'hd', pl, `<span class="fl" style="display:inline-flex;border-radius:8px"><svg width="40" height="40" viewBox="0 0 30 30">${FLAG(3, 2, 1.05)}</svg></span>${ICO.stop}<span style="margin-left:14px">🎄 Вместе нарядим ёлку!</span>`);
+    this.flag = hd.querySelector('.fl');
+    const st = el('div', 'abs', pl); place(st, 10, 68, 960, 720); st.style.overflow = 'hidden'; st.style.borderRadius = '10px';
+    const inner = this.st = el('div', 'abs', st); place(inner, 0, 0, 480, 360); inner.style.transformOrigin = '0 0'; inner.style.transform = 'scale(2)';
+    inner.innerHTML = winterSVG(480, 360) + `<div class="abs" style="left:150px;top:62px">${treeSVG(180)}</div>`;
+    const balls = [[40, 40, '#FF3B3B'], [60, 56, '#FFD43B'], [30, 70, '#4C97FF'], [68, 90, '#9966FF'], [44, 96, '#59C059'], [80, 108, '#FF8C1A'], [22, 104, '#FF6680'], [54, 76, '#00C2D7'], [36, 52, '#FFD43B'], [60, 104, '#FF3B3B']];
+    this.orn = el('div', 'abs', inner, `<svg width="180" height="252" viewBox="0 0 100 140" overflow="visible">${balls.map(([x, y, c], i) => `<g class="b" style="transform-origin:${x}px ${y}px"><line x1="${x}" y1="${y - 6}" x2="${x}" y2="${y - 4}" stroke="#888"/><circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="1"/><circle cx="${x - 1.6}" cy="${y - 1.6}" r="1.4" fill="#fff" opacity=".8"/></g>`).join('')}<g class="b st" style="transform-origin:50px 2px"><path d="${starPts(50, 2, 13, 5.5)}" fill="#FFD43B" stroke="#E0A800" stroke-width="1.5"/></g></svg>`);
+    place(this.orn, 150, 62);
+    this.balls = [...this.orn.querySelectorAll('.b')];
+    this.gobo = el('div', 'abs', inner, goboSVG(100)); place(this.gobo, 24, 205);
+    this.giga = el('div', 'abs', inner, gigaSVG(92)); place(this.giga, 362, 196);
+    const bb = (txt, flip) => { const b = bubble(inner, txt); b.style.cssText += 'white-space:normal;width:200px;font-size:16px;line-height:1.25;padding:8px 12px'; if (flip) b.classList.add('flip'); return b; };
+    this.b1 = bb('Привет! Давай украсим ёлку вместе!'); this.b2 = bb('Отличная идея! Пусть наша ёлочка засияет!', true);
+    this.env1 = el('div', 'env', inner, '✉️'); this.env2 = el('div', 'env', inner, '✉️'); this.ring = el('div', 'ring', inner);
+    this.env1.style.fontSize = this.env2.style.fontSize = '24px';
+    // панель с блоками
+    const pn = this.pn = el('div', 'panel', root); place(pn, 1100, 110, 780, 800);
+    el('h4', null, pn, '🧩 Как это работает?');
+    const w1 = el('div', 'who', pn, '👾 Gobo:'); place(w1, 30, 90);
+    const w2 = el('div', 'who', pn, '🎄 Украшения:'); place(w2, 30, 270);
+    this.bl = [makeBlock('events', ['передать', { d: 'сообщение1' }], { s: 1.45, parent: pn }), makeBlock('events', ['когда я получу', { d: 'сообщение1' }], { hat: 1, s: 1.45, parent: pn }),
+    makeBlock('looks', ['показаться'], { s: 1.45, parent: pn }), makeBlock('looks', ['изменить эффект', { d: 'цвет' }, 'на', { n: '25' }], { s: 1.45, parent: pn })];
+    this.blPos = [[30, 130], [30, 312], [30, 312 + 64 * 1.45], [30, 312 + 112 * 1.45]];
+    this.bl.forEach((b, i) => { setPos(b, ...this.blPos[i]); b.el.style.transformOrigin = '0 50%'; });
+    this.blT = [7.7, 8.4, 9.0, 9.6];
+    this.who = [w1, w2];
+    const sk = [['🎨', 'Графика', '#FFAB19'], ['💬', 'Диалог', '#9966FF'], ['🧩', 'Алгоритм', '#4C97FF'], ['🎵', 'Звук', '#CF63CF']];
+    this.sk = sk.map(([ic, n, c], i) => { const s = el('div', 'skill', root, `<div class="ic">${ic}</div><div>${n}</div>`); s.style.background = c; s.x0 = 1150 + (i % 2) * 360; s.y0 = 180 + Math.floor(i / 2) * 290; place(s, s.x0, s.y0); return s; });
+    this.banner = el('div', 'banner', root, '<span>🎬 Наш мультфильм готов!</span>');
+    const c = CK(), fp = P(this.flag);
+    c.at(.1, { x: 700, y: 600 }).at(.45, fp).click(.6).at(1.3, { x: fp.x + 120, y: fp.y + 60 }); this.curHide = 1.4; c.done(this);
+    this.cues.push([7.75, SFX.swish], [9.4, SFX.sparkle], [9.5, SFX.jingle], [12.1, SFX.pop], [12.4, SFX.pop], [12.7, SFX.pop], [13.0, SFX.pop], [17.0, SFX.chime]);
+    this.blT.forEach(t => this.cues.push([t, SFX.pop]));
+  },
+  update(t) {
+    css(this.flag, 'filter', t >= .6 && t < 17 ? 'drop-shadow(0 0 6px #FFDE00)' : 'none');
+    showBubble(this.b1, t, 1.2, 4.4, 80, 105); showBubble(this.b2, t, 4.6, 7.6, 175, 95);
+    const talk = (a, z) => inR(t, a, z) ? -Math.abs(Math.sin(t * 9)) * 5 : 0;
+    xf(this.gobo, `translateY(${talk(1.2, 4.4)}px)`); xf(this.giga, `translateY(${talk(4.6, 7.6)}px)`);
+    xf(this.gobo.querySelector('.armR'), `rotate(${inR(t, 7.7, 8.6) ? -40 : 0}deg)`);
+    xf(this.giga.querySelector('.armL'), `rotate(${t > 9.4 ? Math.sin(t * 6) * 25 : 0}deg)`);
+    // сообщение летит
+    const fl = pr(t, 7.8, 9.2), from = { x: 90, y: 210 };
+    [[this.env1, { x: 230, y: 150 }], [this.env2, { x: 390, y: 200 }]].forEach(([e, to]) => {
+      show(e, fl > 0 && fl < 1 ? 1 : 0); const k = ease(fl);
+      place(e, lerp(from.x, to.x, k), lerp(from.y, to.y, k) - Math.sin(k * Math.PI) * 60);
+    });
+    show(this.ring, inR(t, 7.7, 8.3) ? 1 : 0); place(this.ring, 74, 250); xf(this.ring, `scale(${1 + pr(t, 7.7, 8.3) * 2})`);
+    // украшения
+    const shown = t >= 9.3;
+    this.balls.forEach((b, i) => { const k = shown ? pop(t, 9.3 + i * .06, .4) : 0; b.style.transform = `scale(${k})`; b.style.opacity = k > 0 ? 1 : 0; });
+    css(this.orn, 'filter', t > 10 ? `hue-rotate(${(t - 10) * 140}deg) drop-shadow(0 0 4px rgba(255,255,200,.9))` : 'none');
+    // блоки на панели
+    const pOut = pe(t, 11.6, 12.0);
+    show(this.pn, pr(t, .2, .6) * (1 - pOut));
+    this.bl.forEach((b, i) => { const a = this.blT[i], k = pop(t, a, .4), z = inR(t, a, a + .9) ? 1.12 : 1; show(b.el, k > 0 ? 1 : 0); setPos(b, ...this.blPos[i], ` scale(${k * z})`); cls(b.el, 'run', inR(t, a, a + .9)); });
+    // навыки и объединение
+    const merge = pe(t, 16.2, 16.9);
+    this.sk.forEach((s, i) => {
+      const k = pop(t, 12.1 + i * .3, .5); show(s, k > 0 ? (1 - pe(t, 16.7, 17.0)) : 0);
+      const bob = Math.sin(t * 4 + i) * 6;
+      const x = lerp(s.x0, 810, merge), y = lerp(s.y0, 420, merge);
+      xf(s, `translate(${x - s.x0}px,${y - s.y0 + bob}px) scale(${k * (1 - merge * .5)}) rotate(${merge * (i - 1.5) * 10}deg)`);
+      xf(s.firstChild, `rotate(${Math.sin(t * 5 + i) * 10}deg)`);
+    });
+    const bk = pop(t, 16.9, .6); show(this.banner, bk > 0 ? 1 : 0); xf(this.banner, `scale(${bk})`);
+  },
+  cam: [[0, 1, 960, 540], [.8, 1, 960, 540], [1.6, 1.12, 600, 500], [7.4, 1.12, 600, 500], [8.0, 1, 960, 540], [16.6, 1, 960, 540], [20, 1.04, 960, 520]]
+});
+
+/* ================= СЦЕНА 8. ФИНАЛ ================= */
+addScene({
+  title: 'Финал', dur: 5, color: '#FFBF00', noChip: true, dark: true,
+  say: [[.2, 'Ну что, юные мультипликаторы, готовы показать свои знания? Тогда вперёд!']],
+  build(root) {
+    const bg = el('div', 'abs', root); place(bg, 0, 0, 1920, 1080);
+    bg.style.background = 'radial-gradient(ellipse at 50% 30%,#6A4BC4 0,#3B2A7A 45%,#1E1446 100%)';
+    bg.innerHTML = `<svg width="1920" height="1080" viewBox="0 0 1920 1080"><defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6C8" stop-opacity=".55"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></linearGradient>
+<linearGradient id="cur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E0E1E"/><stop offset=".5" stop-color="#D32F2F"/><stop offset="1" stop-color="#8E0E1E"/></linearGradient></defs>
+<g class="beams"><path d="M380 0 L180 1080 L620 1080Z" fill="url(#beam)"/><path d="M1540 0 L1300 1080 L1740 1080Z" fill="url(#beam)"/><path d="M960 0 L760 1080 L1160 1080Z" fill="url(#beam)" opacity=".6"/></g>
+<rect y="900" width="1920" height="180" fill="#2A1C5C"/><ellipse cx="960" cy="930" rx="520" ry="60" fill="#FFE082" opacity=".25"/>
+${[0, 1, 2, 3, 4].map(i => `<rect x="${i * 50}" y="0" width="50" height="1080" fill="url(#cur)"/>`).join('')}${[0, 1, 2, 3, 4].map(i => `<rect x="${1670 + i * 50}" y="0" width="50" height="1080" fill="url(#cur)"/>`).join('')}
+<path d="M0 0 H1920 V70 Q1680 130 1440 70 Q1200 130 960 70 Q720 130 480 70 Q240 130 0 70Z" fill="#B71C1C"/>
+<g fill="#FFD54F" opacity=".9"><circle cx="330" cy="760" r="70" fill="none" stroke="#FFD54F" stroke-width="14"/><circle cx="330" cy="760" r="14"/>${[0, 1, 2, 3, 4].map(i => `<circle cx="${330 + 40 * Math.cos(i * 1.2566)}" cy="${760 + 40 * Math.sin(i * 1.2566)}" r="12"/>`).join('')}
+<circle cx="1590" cy="760" r="70" fill="none" stroke="#FFD54F" stroke-width="14"/><circle cx="1590" cy="760" r="14"/>${[0, 1, 2, 3, 4].map(i => `<circle cx="${1590 + 40 * Math.cos(i * 1.2566)}" cy="${760 + 40 * Math.sin(i * 1.2566)}" r="12"/>`).join('')}</g></svg>`;
+    this.beams = bg.querySelector('.beams');
+    this.glow = el('div', 'abs', root); place(this.glow, 560, 380, 800, 600); this.glow.style.background = 'radial-gradient(circle,rgba(255,230,120,.55),rgba(255,230,120,0) 65%)';
+    this.t1 = el('div', 'abs', root, 'Мы вспомнили секреты Scratch!'); this.t1.style.cssText += 'left:0;width:1920px;top:110px;text-align:center;font-size:100px;font-weight:900;color:#fff;text-shadow:0 6px 0 #FF8C1A,0 0 40px rgba(255,200,80,.6)';
+    this.t2 = el('div', 'abs', root, 'А теперь проверим свои знания в Школе юных мультипликаторов!'); this.t2.style.cssText += 'left:0;width:1920px;top:265px;text-align:center;font-size:44px;font-weight:800;color:#FFE082';
+    this.cat = el('div', 'abs', root, catSVG(300)); place(this.cat, 760, 480);
+    this.clap = el('div', 'abs', root, `<svg width="200" height="170" viewBox="0 0 280 235"><rect x="10" y="60" width="260" height="170" rx="10" fill="#2E3152"/><text x="40" y="160" fill="#FFBF00" font-size="44" font-weight="900" font-family="Segoe UI">SCRATCH</text><rect x="10" y="40" width="260" height="22" fill="#fff"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${18 + i * 44} 40 h22 l-14 22 h-22z" fill="#2E3152"/>`).join('')}<g class="top" style="transform-origin:12px 40px"><rect x="10" y="16" width="260" height="22" fill="#fff" stroke="#2E3152" stroke-width="2"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${30 + i * 44} 16 h22 l14 22 h-22z" fill="#2E3152"/>`).join('')}</g></svg>`);
+    place(this.clap, 1010, 540); this.top = this.clap.querySelector('.top');
+    this.stars = [[300, 420, 90], [1600, 420, 90], [520, 250, 50], [1400, 250, 50], [200, 600, 60], [1720, 600, 60], [640, 520, 46], [1280, 520, 46]].map(([x, y, s], i) => { const e = el('div', 'abs', root, `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><path d="${starPts(50, 52, 46, 20)}" fill="#FFD43B" stroke="#FFF3B0" stroke-width="3"/></svg>`); place(e, x - s / 2, y - s / 2); e.i = i; return e; });
+    this.cv = el('canvas', 'abs', root); this.cv.width = 1920; this.cv.height = 1080; place(this.cv, 0, 0); this.g = this.cv.getContext('2d');
+    this.conf = Array.from({ length: 180 }, (_, i) => ({ x: (i * 137.5) % 1920, d: (i * 53) % 100 / 100, v: 260 + (i * 71) % 260, c: ['#FF3B3B', '#FFD43B', '#4C97FF', '#59C059', '#9966FF', '#FF8C1A', '#FF6680'][i % 7], w: 10 + i % 8, r: i }));
+    this.cues.push([.3, SFX.chime], [1.4, SFX.clap], [3.6, SFX.sparkle]);
+  },
+  update(t) {
+    xf(this.beams, `translateX(${Math.sin(t * 1.4) * 30}px)`); this.beams.style.transformOrigin = '960px 0';
+    const k1 = pop(t, .2, .6); show(this.t1, k1 > 0 ? 1 : 0); xf(this.t1, `scale(${k1})`);
+    show(this.t2, pr(t, 1.0, 1.5)); xf(this.t2, `translateY(${(1 - pe(t, 1.0, 1.6)) * 30}px)`);
+    const ck = pop(t, .1, .6); xf(this.cat, `translateY(${(1 - ck) * 500 + Math.sin(t * 4) * 6}px)`); xf(this.clap, `translateY(${(1 - ck) * 500 + Math.sin(t * 4) * 6}px) rotate(-8deg)`);
+    xf(this.cat.querySelector('.armR'), `rotate(${t < 1.4 ? -10 : Math.sin(t * 7) * 14}deg)`);
+    xf(this.top, `rotate(${t < 1.25 ? -28 * pe(t, .5, 1) : t < 1.4 ? -28 * (1 - pr(t, 1.25, 1.4)) : 0}deg)`);
+    show(this.glow, .6 + .4 * Math.sin(t * 3)); xf(this.glow, `scale(${1 + .08 * Math.sin(t * 2)})`);
+    this.stars.forEach(s => { const k = pop(t, .5 + s.i * .15, .5); show(s, k > 0 ? 1 : 0); xf(s, `scale(${k * (1 + .15 * Math.sin(t * 5 + s.i))}) rotate(${t * 40 + s.i * 20}deg)`); });
+    const g = this.g; g.clearRect(0, 0, 1920, 1080);
+    if (t > 1.3) for (const p of this.conf) {
+      const lt = t - 1.3 - p.d * 1.2; if (lt < 0) continue;
+      const y = -30 + lt * p.v, x = p.x + Math.sin(lt * 3 + p.r) * 40; if (y > 1100) continue;
+      g.save(); g.translate(x, y); g.rotate(lt * 4 + p.r); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); g.restore();
+    }
+  }
+});
+
+
+/* ================= ЗАПУСК ================= */
+finalize();
+wireUI();
+fit();
+if (/clean/.test(location.search + location.hash)) $('cleanStart').checked = true;
+document.body.classList.add('paused');
+render();
+requestAnimationFrame(t => { Eng.last = t; requestAnimationFrame(loop); });
+</script>
+</body>
+</html>
